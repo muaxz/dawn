@@ -2,6 +2,19 @@
   <form method="post" autocomplete="on">
     <fieldset disabled>
       <legend>Plan your visit</legend>
+      <div class="mb-manage" hidden>
+        <p class="mb-current"></p>
+        <p class="mb-cutoff"></p>
+        <div class="mb-actions">
+          <button class="button" type="button" data-move>Reschedule</button>
+          <button class="button button--secondary" type="button" data-cancel>Cancel appointment</button>
+        </div>
+        <div class="mb-confirm" hidden>
+          <p>Cancel this appointment and release your time?</p>
+          <button type="button" class="button" data-keep>Keep appointment</button>
+          <button type="button" class="button button--secondary" data-yes>Yes, cancel appointment</button>
+        </div>
+      </div>
       <label>Appointment
         <select name="service" required>
           {% unless alterations_only %}<option>Showroom visit</option>{% endunless %}
@@ -32,6 +45,7 @@
         </div>
         <label>Phone (optional)<input type="tel" name="phone" maxlength="32" autocomplete="tel"></label>
         <label>Fitting details or event date (optional)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+        <p>Cancel or reschedule at least 24 hours before your appointment. Visits booked within 24 hours cannot be changed online.</p>
         <button class="button" type="submit">Confirm appointment</button>
       </div>
     </fieldset>

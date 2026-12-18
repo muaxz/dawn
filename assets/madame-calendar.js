@@ -109,6 +109,80 @@ if (!customElements.get('madame-calendar')) customElements.define('madame-calend
       }
       error.focus();
     };
+    const token=location.hash.match(/^#manage-visit=([a-f0-9]{64})$/)?.[1];
+    const management=el('.mb-manage');
+    let visit;
+    async function manage(operation){
+      if(sending)return;
+      sending=true;generation++;fields.disabled=true;
+      error.textContent='Checking appointment...';
+      try{
+        const r=await request(day,{operation,token,revision:visit?.revision,slot});
+        const data=await r.json();
+        if(data.error==='unavailable'){
+          sending=false;fields.disabled=false;select('');
+          error.textContent='That time is unavailable. Your original appointment is unchanged.';
+          await refresh();return;
+        }
+        if(!r.ok){
+          const errors={
+            cancelled:'This appointment has already been cancelled.',
+            late:'Changes require 24 hours of notice. Please call 343-597-1810.',
+            stale:'Your appointment changed. Reopen the email link to see the current details.',
+            invalid:'This link is invalid. Please call 343-597-1810.'
+          };
+          if(!errors[data.error])throw Error();
+          fields.hidden=true;error.textContent=errors[data.error];return;
+        }
+        visit=data;
+        if(operation==='cancel'){
+          fields.hidden=true;
+          error.textContent='Appointment cancelled. Reference '+visit.ref+'.';
+          return;
+        }
+        const deadline=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',dateStyle:'long',timeStyle:'short'}).format(new Date(visit.deadline));
+        el('.mb-current').textContent=visit.service+' / '+label(visit.day)+' at '+time(visit.slot)+' (Ottawa) / Reference '+visit.ref;
+        el('.mb-cutoff').textContent=visit.allowed?'Cancel or reschedule by '+deadline+' Ottawa time.':'The 24-hour cutoff has passed. Please call 343-597-1810 for assistance.';
+        el('.mb-actions').hidden=!visit.allowed;
+        el('.mb-confirm').hidden=true;
+        el('.mb-layout').hidden=true;
+        management.hidden=false;
+        select('');
+        error.textContent=operation==='move'?'Your new time is confirmed.':'';
+        fields.disabled=false;sending=false;
+      }catch{
+        fields.hidden=true;
+        error.textContent='We could not verify your appointment. Reopen the original link or call 343-597-1810.';
+      }finally{if(error.textContent)error.focus();}
+    }
+    if(token){
+      history.replaceState(null,'',location.pathname+location.search);
+      this.chooseService=()=>this.scrollIntoView();
+      el('legend').textContent='Manage appointment';
+      el('select').closest('label').hidden=true;
+      el('.mb-layout').hidden=true;
+      el('.mb-details').querySelectorAll('input,textarea').forEach(f=>{f.disabled=true;f.closest('label').hidden=true;});
+      el('[type=submit]').textContent='Confirm new time';
+      el('[data-cancel]').onclick=()=>{
+        el('.mb-layout').hidden=true;select('');
+        el('.mb-confirm').hidden=false;el('.mb-actions').hidden=true;
+        el('[data-keep]').focus();
+      };
+      el('[data-keep]').onclick=()=>{
+        el('.mb-confirm').hidden=true;el('.mb-actions').hidden=false;el('[data-cancel]').focus();
+      };
+      el('[data-yes]').onclick=()=>manage('cancel');
+      el('[data-move]').onclick=()=>{
+        el('.mb-layout').hidden=false;
+        el('select').value=visit.service;
+        day=visit.day;view=month(day);select('');render();refresh();
+        el('.mb-layout').scrollIntoView({block:'nearest'});
+      };
+      form.onsubmit=e=>{e.preventDefault();if(slot&&!details.hidden)manage('move');};
+      this.scrollIntoView({block:'start'});
+      manage('view');
+      return;
+    }
     fields.disabled=false;render();refresh();
     this.timer=setInterval(()=>{if(!document.hidden)refresh(true);},30000);
   }
