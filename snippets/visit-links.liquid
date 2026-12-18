@@ -1,0 +1,4 @@
+<nav class="visit-links" aria-label="Boutique appointments">
+  <a href="{% if pages.booking != blank %}{{ pages.booking.url }}{% else %}{{ routes.root_url }}#boutique-appointments{% endif %}">Book an appointment</a>
+  {% if pages.alterations != blank %}<a href="{{ pages.alterations.url }}">Alterations</a>{% endif %}
+</nav>

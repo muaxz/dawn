@@ -1,0 +1,101 @@
+{%- liquid
+  assign alterations_only = section.settings.alterations_only
+  assign form_id = 'VisitForm-' | append: section.id
+  assign heading_tag = 'h2'
+  if request.page_type == 'page'
+    assign heading_tag = 'h1'
+  endif
+-%}
+<div class="boutique-visit page-width" id="boutique-appointments">
+  <header>
+    <p class="visit-label">Madame Bridal Boutique &nbsp; / &nbsp; Ottawa</p>
+    <{{ heading_tag }}>{{ section.settings.heading | escape }}</{{ heading_tag }}>
+    {% if request.page_type == 'page' and page.content != blank %}
+      <div class="rte">{{ page.content }}</div>
+    {% endif %}
+  </header>
+  <div class="visit-options">
+    {% unless alterations_only %}
+      <article>
+        <small class="visit-label">1 hour &middot; In person</small>
+        <h2>Showroom visit</h2>
+        <p>Try on dresses in our Ottawa showroom. Bring your ideas or let us help you compare styles and find the right fit.</p>
+        <a class="button" href="#{{ form_id }}" data-service="Showroom visit">Request a visit</a>
+      </article>
+    {% endunless %}
+    <article>
+      <small class="visit-label">1 hour &middot; Free consultation</small>
+      <h2>{% if alterations_only %}Your fitting{% else %}Dress alterations{% endif %}</h2>
+      <p>Bring your dress for a fitting. We can discuss adjusting the length, waist, shoulders or neckline, adding sleeves and replacing zippers.</p>
+      {% if alterations_only %}
+        <p>Alterations are included with our custom bridal and formal designs. For other garments, ask about pricing during your consultation.</p>
+      {% endif %}
+      <a class="button" href="#{{ form_id }}" data-service="Alterations consultation">Request a fitting</a>
+      {% if pages.alterations != blank and page.handle != 'alterations' %}
+        <a class="visit-detail" href="{{ pages.alterations.url }}">Explore alterations</a>
+      {% endif %}
+    </article>
+    {% if alterations_only %}
+      <article>
+        <small class="visit-label">Before your visit</small>
+        <h2>What to bring</h2>
+        <p>Bring the shoes and undergarments you plan to wear with your dress. They help us check the hem and how the fabric sits.</p>
+        <p>Let us know your event date and any changes you have in mind so we can discuss timing together.</p>
+        {% if pages.booking != blank %}<a class="visit-detail" href="{{ pages.booking.url }}">View all appointments</a>{% endif %}
+      </article>
+    {% endif %}
+  </div>
+  <div class="visit-request">
+    {% form 'contact', id: form_id %}
+      <input type="hidden" name="contact[Subject]" value="Boutique appointment request">
+      {% if form.posted_successfully? %}
+        <p role="status" tabindex="-1" autofocus>Thank you for your request. Please wait for the boutique to confirm your appointment.</p>
+      {% else %}
+        <h2>Request a time</h2>
+        <p>Tell us when you can visit. Your appointment is only reserved once we confirm it.</p>
+        {% if form.errors %}<div role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        <div class="visit-fields">
+          <label>Name<input name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}"></label>
+          <label>Email<input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+          <label>Appointment
+            <select name="contact[Service]" required>
+              {% unless alterations_only %}
+                <option value="">Choose a service</option>
+                <option>Showroom visit</option>
+              {% endunless %}
+              <option>Alterations consultation</option>
+            </select>
+          </label>
+          <label>Phone (optional)<input type="tel" autocomplete="tel" name="contact[phone]" value="{{ form.phone | escape }}"></label>
+          <label>Preferred date<input type="date" name="contact[Preferred date]" min="{{ 'now' | date: '%Y-%m-%d' }}" required></label>
+          <label>Preferred time (Ottawa)<input type="time" name="contact[Preferred time Ottawa]" required></label>
+        </div>
+        <label>Anything we should know? (optional)
+          <textarea name="contact[body]" rows="3" placeholder="For example, I need a hem adjusted before my wedding.">{{ form.body | escape }}</textarea>
+        </label>
+        <button class="button" type="submit">Send appointment request</button>
+      {% endif %}
+    {% endform %}
+    <p>Questions? <a href="tel:+13435971810">Call 343-597-1810</a>.</p>
+  </div>
+</div>
+{% javascript %}
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('.boutique-visit [data-service]');
+    if (!link) return;
+    const form = document.getElementById(link.hash.slice(1));
+    const field = form?.elements.namedItem('contact[Service]');
+    if (field) field.value = link.dataset.service;
+  });
+{% endjavascript %}
+{% schema %}
+{
+  "name":"Boutique appointments",
+  "settings":[
+    {"type":"text","id":"heading","label":"Heading","default":"Book an appointment"},
+    {"type":"checkbox","id":"alterations_only","label":"Show alterations only","default":false}
+  ],
+  "presets":[{"name":"Boutique appointments"}],
+  "limit":1
+}
+{% endschema %}

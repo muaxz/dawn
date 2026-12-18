@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "boutique-appointments",
+      "settings": {
+        "heading": "Dress alterations",
+        "alterations_only": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

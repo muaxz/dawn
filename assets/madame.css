@@ -191,12 +191,79 @@ body .footer.color-scheme-1 { background: #f5eee7; }
   }
 }
 
-/* Include mouse users browsing in narrow windows. */
+/* Fade the opaque preview over the original to avoid a flash between photos. */
+.product-card-wrapper.card-wrapper:hover .media.media--hover-effect > img:first-child:not(:only-child) {
+  opacity: 1;
+}
+.product-card-wrapper.card-wrapper .card__media .media.media--hover-effect > img + img {
+  transition: opacity 380ms ease-in-out, transform 550ms ease-out;
+}
 @media (hover: hover) and (max-width: 989px) {
-  .product-card-wrapper:hover .media.media--hover-effect > img:first-child:not(:only-child) {
-    opacity: 0;
-  }
   .product-card-wrapper:hover .media.media--hover-effect > img + img {
     opacity: 1;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card-wrapper.card-wrapper .card__media .media.media--hover-effect > img + img {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Appointment pages and product links */
+.visit-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .8rem 2.6rem;
+  padding: 1.6rem;
+}
+.footer .visit-links { margin-bottom: 2.4rem; }
+.visit-links a, .boutique-visit a:not(.button) {
+  color: inherit;
+  text-underline-offset: .4rem;
+}
+.boutique-visit {
+  max-width: 108rem;
+  padding-block: clamp(4rem, 6vw, 8rem);
+  color: var(--madame-ink);
+}
+.boutique-visit header { text-align: center; margin-bottom: 3rem; }
+.visit-label { font-size: 1.15rem; letter-spacing: .15em; text-transform: uppercase; }
+.boutique-visit header :is(h1,h2) { font-size: clamp(3.8rem, 5vw, 6rem); margin: 1rem 0; }
+.visit-options, .visit-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; }
+.visit-options article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(2rem, 4vw, 4rem);
+  background: #f5eee7;
+}
+.boutique-visit h2 { font-size: clamp(3rem, 3vw, 4rem); margin: 1rem 0; }
+.visit-options p { margin: 0 0 2.4rem; }
+.visit-options .button { margin-top: auto; }
+.visit-detail { margin-top: 1.6rem; }
+.visit-request { margin: 4rem auto 0; max-width: 72rem; }
+.visit-request form { scroll-margin-top: 16rem; }
+.visit-request label { display: block; font-size: 1.5rem; min-width: 0; }
+.visit-fields { margin: 2rem 0; }
+.visit-request :is(input:not([type=hidden]),select,textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 4.8rem;
+  margin-top: .6rem;
+  border: 1px solid #a38e87;
+  background: white;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.6rem;
+  color: inherit;
+  border-radius: 0;
+}
+.visit-request button { margin-top: 2rem; }
+@media (max-width: 749px) {
+  .visit-options, .visit-fields { grid-template-columns: minmax(0,1fr); gap: 1.4rem; }
+  .boutique-visit .button { width: 100%; padding-inline: 1rem; }
 }

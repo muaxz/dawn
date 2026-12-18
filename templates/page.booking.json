@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "boutique-appointments",
+      "settings": {
+        "heading": "Book an appointment"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
