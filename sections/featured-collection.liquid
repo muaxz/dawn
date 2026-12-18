@@ -64,6 +64,7 @@
   endif
 -%}
 
+{% if products_to_display > 0 or request.design_mode or request.page_type != 'index' %}
 <div
   class="color-{{ section.settings.color_scheme }} isolate gradient"
 >
@@ -214,6 +215,7 @@
     {%- endif -%}
   </div>
 </div>
+{% endif %}
 
 {% schema %}
 {

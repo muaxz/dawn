@@ -1,0 +1,133 @@
+:root {
+  --madame-ink: #412832;
+  --madame-paper: #fffcf7;
+  --madame-serif: "Baskerville", "Times New Roman", serif;
+}
+body .color-scheme-1, body.gradient.color-scheme-1 {
+  --color-background: 255,252,247;
+  --gradient-background: var(--madame-paper);
+  --color-foreground: 53,38,40;
+  --color-button: 65,40,50;
+  --color-secondary-button-text: 65,40,50;
+}
+body :is(h1,h2,.h0,.h1,.h2,.header__heading-link .h2,.card__heading,.collection-hero__title) {
+  font-family: var(--madame-serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+body .utility-bar.color-scheme-1 {
+  --color-foreground: 255,252,247;
+  --gradient-background: var(--madame-ink);
+  background: var(--madame-ink);
+}
+.utility-bar .announcement-bar__message {
+  font-size: 1.1rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  min-height: 3.2rem;
+  padding: .8rem 0;
+}
+.header .header__heading-link .h2 {
+  font-size: clamp(2.7rem, 3vw, 4.2rem);
+  color: var(--madame-ink);
+  line-height: 1.05;
+}
+.header__inline-menu .header__menu-item {
+  font-size: 1.5rem;
+  letter-spacing: .04em;
+  color: var(--madame-ink);
+  padding-inline: 1.7rem;
+}
+.madame-hero {
+  display: grid;
+  align-items: center;
+  min-height: clamp(47rem, 44vw, 83rem);
+  position: relative;
+  isolation: isolate;
+  background: #533e34;
+  color: white;
+}
+.madame-photo,.madame-hero::before {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 67% 30%;
+  z-index: -2;
+}
+.madame-hero::before {
+  content: "";
+  background: linear-gradient(90deg,rgba(29,15,14,.61),rgba(29,15,14,.37) 40%, transparent 70%);
+  z-index: -1;
+}
+.madame-copy { padding: 6rem 4vw 6rem 9vw; max-width: 58vw; overflow-wrap: anywhere; }
+.madame-copy p,.madame-cta {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  font-weight: 600;
+}
+.madame-copy p { margin: 0 0 2rem; }
+.madame-copy h2 {
+  color: inherit;
+  font-size: clamp(5.6rem,6.9vw,12rem);
+  line-height: .99;
+  margin: 0 0 3.6rem;
+}
+.madame-copy em { display: block; }
+.madame-cta,.madame-nav a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6rem;
+  text-decoration: none;
+  color: var(--madame-ink);
+}
+.madame-cta { background: var(--madame-paper); padding: 1.4rem 2.8rem; min-height: 5.2rem; }
+.madame-cta span { font-size: 2rem; line-height: 1; }
+.madame-cta:hover,.madame-nav a:hover { color: white; background: var(--madame-ink); }
+.madame-hero a:focus-visible { outline: .3rem solid white; outline-offset: .5rem; }
+.madame-nav {
+  background: #f5eee7;
+  text-align: center;
+  padding: clamp(3rem,4vw,6rem) 5vw;
+}
+.madame-nav h2,.collection .collection__title .title {
+  font-size: clamp(3.4rem,3.5vw,5.6rem);
+  text-align: center;
+  margin: 0 0 2.5rem;
+}
+.madame-nav div {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 130rem;
+  margin: auto;
+  gap: 1.2rem;
+}
+.madame-nav a {
+  flex: 1 1 22rem;
+  border: 1px solid #bdaaa2;
+  padding: 1.6rem 1rem;
+  font-size: 1.65rem;
+  overflow-wrap: anywhere;
+}
+.madame-nav span { font-size: 1.4rem; }
+.product-grid .card__heading { font-size: clamp(1.9rem,1.65vw,2.6rem); line-height: 1.18; }
+.product-grid .card__information,.product-grid .card-information { text-align: center; }
+.product-grid .card-information .price { font-size: 1.5rem; }
+.product__info-container .product__title h1 { line-height: 1.08; }
+body .footer.color-scheme-1 { background: #f5eee7; }
+.footer .footer-block__heading { font-size: 3.2rem; }
+@media screen and (max-width: 749px) {
+  .header .header__heading-link .h2 { font-size: clamp(1.9rem,5.3vw,2.6rem); }
+  .utility-bar .announcement-bar__message { font-size: 1rem; letter-spacing: .09em; }
+  .madame-hero { min-height: clamp(49rem,125vw,65rem); align-items: end; }
+  .madame-photo { object-position: 73% 25%; }
+  .madame-hero::before { background: linear-gradient(0deg,rgba(26,13,16,.86),rgba(26,13,16,.48) 36%,transparent 70%); }
+  .madame-copy { max-width: 100%; text-align: center; padding: 4rem 1.6rem; }
+  .madame-copy p { margin-bottom: 1.3rem; font-size: 1.05rem; }
+  .madame-copy h2 { font-size: clamp(4.5rem,12vw,6.4rem); margin-bottom: 2.4rem; }
+  .madame-nav div { gap: .8rem; }
+  .madame-nav a { flex-basis: 45%; gap: .4rem; font-size: 1.45rem; padding: 1.3rem .6rem; }
+}

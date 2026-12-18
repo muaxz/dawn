@@ -1,0 +1,56 @@
+{%- assign hero = section.settings -%}
+<div class="madame-hero">
+  {% if hero.image != blank %}
+    {{ hero.image | image_url: width: 2400 | image_tag: widths: '640, 960, 1440, 1920, 2400', sizes: '100vw', fetchpriority: 'high', class: 'madame-photo' }}
+  {% else %}
+    <img class="madame-photo" src="{{ 'madame-bridal.jpg' | asset_url }}" width="1774" height="887" alt="" fetchpriority="high">
+  {% endif %}
+  <div class="madame-copy">
+    <p>{{ hero.eyebrow | escape }}</p>
+    <h2>{{ hero.heading | escape }} <em>{{ hero.accent | escape }}</em></h2>
+    <a class="madame-cta" href="{{ hero.destination | default: routes.all_products_collection_url | escape }}">
+      {{ hero.label | default: 'Shop all dresses' | escape }} <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</div>
+
+{% capture shortcuts %}
+  {% for item in hero.menu.links %}
+    {% if item.type == 'frontpage_link' or item.url == routes.root_url or item.url == '/' %}
+      {% continue %}
+    {% endif %}
+    {% if item.url == '#' or item.url == blank %}
+      {% for child in item.links %}
+        {% if child.url != blank and child.url != '#' %}
+          <a href="{{ child.url | escape }}">{{ child.title | escape }} <span aria-hidden="true">&#8599;</span></a>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <a href="{{ item.url | escape }}">{{ item.title | escape }} <span aria-hidden="true">&#8599;</span></a>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign shortcuts = shortcuts | strip %}
+{% if shortcuts != blank %}
+  <nav class="madame-nav" aria-label="{{ hero.menu_title | default: 'Collections' | escape }}">
+    <h2>{{ hero.menu_title | escape }}</h2>
+    <div>{{ shortcuts }}</div>
+  </nav>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Bridal showcase",
+  "settings": [
+    {"type":"image_picker","id":"image","label":"Banner photo"},
+    {"type":"text","id":"eyebrow","label":"Small heading","default":"Bridal & occasionwear"},
+    {"type":"text","id":"heading","label":"Heading","default":"Find your"},
+    {"type":"text","id":"accent","label":"Italic line","default":"perfect dress."},
+    {"type":"text","id":"label","label":"Button text","default":"Shop all dresses"},
+    {"type":"url","id":"destination","label":"Button link","info":"Defaults to all products."},
+    {"type":"text","id":"menu_title","label":"Navigation heading","default":"Shop by occasion"},
+    {"type":"link_list","id":"menu","label":"Shopping links","default":"main-menu"}
+  ],
+  "presets": [{"name":"Bridal showcase"}]
+}
+{% endschema %}
