@@ -3,6 +3,7 @@
     "main": {
       "type": "boutique-appointments",
       "settings": {
+        "live_calendar": true,
         "heading": "Book an appointment"
       }
     }

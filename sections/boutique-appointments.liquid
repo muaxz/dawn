@@ -15,26 +15,26 @@
     {% endif %}
   </header>
   <div class="visit-options">
+    <article>
+      <small class="visit-label">1 hour &middot; Free consultation</small>
+      <h2>{% if alterations_only %}Your fitting{% else %}Dress alterations{% endif %}</h2>
+      <p>Bring your dress for a fitting. We can take in or let out a dress, shorten the hem, lift the shoulders, add coverage at the front or back, add sleeves or replace a zipper.</p>
+      {% if alterations_only %}
+        <p>Alterations are included with our custom bridal and formal designs. For other garments, ask about pricing during your consultation.</p>
+      {% endif %}
+      <a class="button" href="#{{ form_id }}" data-service="Alterations consultation" aria-label="{% if section.settings.live_calendar %}Book now{% else %}Request a fitting{% endif %} for dress alterations">{% if section.settings.live_calendar %}Book now{% else %}Request a fitting{% endif %}</a>
+      {% if pages.alterations != blank and page.handle != 'alterations' %}
+        <a class="visit-detail" href="{{ pages.alterations.url }}">Explore alterations</a>
+      {% endif %}
+    </article>
     {% unless alterations_only %}
       <article>
         <small class="visit-label">1 hour &middot; In person</small>
         <h2>Showroom visit</h2>
         <p>Try on dresses in our Ottawa showroom. Bring your ideas or let us help you compare styles and find the right fit.</p>
-        <a class="button" href="#{{ form_id }}" data-service="Showroom visit">Request a visit</a>
+        <a class="button" href="#{{ form_id }}" data-service="Showroom visit" aria-label="{% if section.settings.live_calendar %}Book now{% else %}Request a visit{% endif %} for a showroom visit">{% if section.settings.live_calendar %}Book now{% else %}Request a visit{% endif %}</a>
       </article>
     {% endunless %}
-    <article>
-      <small class="visit-label">1 hour &middot; Free consultation</small>
-      <h2>{% if alterations_only %}Your fitting{% else %}Dress alterations{% endif %}</h2>
-      <p>Bring your dress for a fitting. We can discuss adjusting the length, waist, shoulders or neckline, adding sleeves and replacing zippers.</p>
-      {% if alterations_only %}
-        <p>Alterations are included with our custom bridal and formal designs. For other garments, ask about pricing during your consultation.</p>
-      {% endif %}
-      <a class="button" href="#{{ form_id }}" data-service="Alterations consultation">Request a fitting</a>
-      {% if pages.alterations != blank and page.handle != 'alterations' %}
-        <a class="visit-detail" href="{{ pages.alterations.url }}">Explore alterations</a>
-      {% endif %}
-    </article>
     {% if alterations_only %}
       <article>
         <small class="visit-label">Before your visit</small>
@@ -45,6 +45,11 @@
       </article>
     {% endif %}
   </div>
+  {% if section.settings.live_calendar %}
+    {{ 'madame-calendar.css' | asset_url | stylesheet_tag }}
+    {% render 'madame-calendar', form_id: form_id, alterations_only: alterations_only %}
+    <p style="text-align:center">Questions? <a href="tel:+13435971810">Call 343-597-1810</a>.</p>
+  {% else %}
   <div class="visit-request">
     {% form 'contact', id: form_id %}
       <input type="hidden" name="contact[Subject]" value="Boutique appointment request">
@@ -78,12 +83,14 @@
     {% endform %}
     <p>Questions? <a href="tel:+13435971810">Call 343-597-1810</a>.</p>
   </div>
+  {% endif %}
 </div>
 {% javascript %}
   document.addEventListener('click', (event) => {
     const link = event.target.closest('.boutique-visit [data-service]');
     if (!link) return;
     const form = document.getElementById(link.hash.slice(1));
+    if (form?.chooseService) { form.chooseService(link.dataset.service); return; }
     const field = form?.elements.namedItem('contact[Service]');
     if (field) field.value = link.dataset.service;
   });
@@ -92,6 +99,7 @@
 {
   "name":"Boutique appointments",
   "settings":[
+    {"type":"checkbox","id":"live_calendar","label":"Use live booking calendar","default":false},
     {"type":"text","id":"heading","label":"Heading","default":"Book an appointment"},
     {"type":"checkbox","id":"alterations_only","label":"Show alterations only","default":false}
   ],

@@ -1,0 +1,25 @@
+madame-calendar {display:block;max-width:90rem!important}
+madame-calendar fieldset {min-width:0;border:0;padding:0;margin:0}
+madame-calendar legend {font:normal 3.8rem var(--madame-serif);margin-bottom:2rem}
+madame-calendar .mb-layout {display:grid;grid-template-columns:1.15fr 1fr;gap:4rem;background:#fff;border:1px solid #dfd3ca;padding:3rem;margin-top:2rem}
+.mb-month,.mb-days,.mb-slots {display:grid;gap:.5rem;text-align:center;align-items:center}
+.mb-month {grid-template-columns:4rem auto 4rem}
+.mb-month strong,.mb-layout h3 {font:normal 2.5rem var(--madame-serif);margin:0}
+.mb-layout h3 {line-height:4rem}
+.mb-days {grid-template-columns:repeat(7,1fr);margin:1.5rem 0;font-size:1.3rem}
+.mb-slots {grid-template-columns:1fr 1fr;gap:1rem}
+.mb-layout button {margin:0;background:transparent;color:inherit;border:1px solid transparent;cursor:pointer;min-height:4rem;padding:0;font:inherit}
+.mb-month button {font-size:2.6rem}
+.mb-days button {border-radius:50%;aspect-ratio:1;min-height:0}
+.mb-slots button {border-color:#cbbaaf;min-height:4.6rem;font-size:1.5rem}
+.mb-layout button:hover:enabled {background:#f5eee7}
+.mb-layout button:disabled {opacity:.42;cursor:default}
+.mb-slots button:disabled {text-decoration:line-through}
+.mb-layout button[aria-pressed=true]:enabled {background:var(--madame-ink);color:white}
+.mb-summary:not(:empty) {background:#f5eee7;padding:1.6rem}
+.mb-details[hidden] {display:none}
+.mb-details>label {margin-top:1.5rem}
+@media(max-width:749px){
+ madame-calendar .mb-layout {grid-template-columns:1fr;padding:1.4rem;gap:2rem}
+ .mb-days{gap:.2rem}
+}

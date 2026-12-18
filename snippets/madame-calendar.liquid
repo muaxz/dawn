@@ -1,0 +1,42 @@
+<madame-calendar class="visit-request" id="{{ form_id }}" data-endpoint="https://irhzrrroqppqlemcnexe.supabase.co/functions/v1/boutique-booking">
+  <form method="post" autocomplete="on">
+    <fieldset disabled>
+      <legend>Plan your visit</legend>
+      <label>Appointment
+        <select name="service" required>
+          {% unless alterations_only %}<option>Showroom visit</option>{% endunless %}
+          <option>Alterations consultation</option>
+        </select>
+      </label>
+      <div class="mb-layout">
+        <div>
+          <div class="mb-month">
+            <button type="button" data-prev aria-label="Previous month">&lsaquo;</button>
+            <strong aria-live="polite"></strong>
+            <button type="button" data-next aria-label="Next month">&rsaquo;</button>
+          </div>
+          <div class="mb-days"></div>
+          <small>Closed Tuesdays &middot; Ottawa time</small>
+        </div>
+        <div>
+          <h3></h3>
+          <p class="mb-status" role="status"></p>
+          <div class="mb-slots"></div>
+        </div>
+      </div>
+      <p class="mb-summary" aria-live="polite"></p>
+      <div class="mb-details" hidden>
+        <div class="visit-fields">
+          <label>Name<input name="name" maxlength="100" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+        </div>
+        <label>Phone (optional)<input type="tel" name="phone" maxlength="32" autocomplete="tel"></label>
+        <label>Fitting details or event date (optional)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+        <button class="button" type="submit">Confirm appointment</button>
+      </div>
+    </fieldset>
+    <p role="alert" tabindex="-1"></p>
+  </form>
+  <noscript>Enable JavaScript or call the boutique to book.</noscript>
+</madame-calendar>
+<script src="{{ 'madame-calendar.js' | asset_url }}" defer></script>
