@@ -190,3 +190,13 @@ body .footer.color-scheme-1 { background: #f5eee7; }
     padding-bottom: 135%;
   }
 }
+
+/* Include mouse users browsing in narrow windows. */
+@media (hover: hover) and (max-width: 989px) {
+  .product-card-wrapper:hover .media.media--hover-effect > img:first-child:not(:only-child) {
+    opacity: 0;
+  }
+  .product-card-wrapper:hover .media.media--hover-effect > img + img {
+    opacity: 1;
+  }
+}
