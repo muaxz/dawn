@@ -151,3 +151,42 @@ body .footer.color-scheme-1 { background: #f5eee7; }
   .madame-nav div { gap: .8rem; }
   .madame-nav a { flex-basis: 45%; gap: .4rem; font-size: 1.45rem; padding: 1.3rem .6rem; }
 }
+
+/* Use Dawn's thumbnail controls, with a rail sized by the main image. */
+.product--thumbnail media-gallery .thumbnail img {
+  object-fit: contain;
+  background: #f5f2ef;
+}
+.product--thumbnail media-gallery .thumbnail[aria-current] {
+  outline: 2px solid var(--madame-ink);
+  outline-offset: 1px;
+}
+@media screen and (min-width: 750px) {
+  .product--thumbnail media-gallery:has(> .thumbnail-slider) {
+    display: grid;
+    grid-template-columns: clamp(5.6rem, 6vw, 9rem) minmax(0, 1fr);
+    gap: clamp(1rem, 1.3vw, 2rem);
+  }
+  .product--thumbnail media-gallery:has(> .thumbnail-slider) > [id^="GalleryViewer"] {
+    grid-area: 1 / 2;
+    min-width: 0;
+  }
+  .product--thumbnail media-gallery > .thumbnail-slider {
+    grid-area: 1 / 1;
+    contain: size;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 4px;
+  }
+  .product--thumbnail media-gallery .thumbnail-slider > .slider-button {
+    display: none;
+  }
+  .product--thumbnail media-gallery .thumbnail-list {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    gap: 1.2rem;
+  }
+  .product--thumbnail media-gallery .thumbnail-list__item::before {
+    padding-bottom: 135%;
+  }
+}

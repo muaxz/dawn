@@ -77,6 +77,14 @@ if (!customElements.get('media-gallery')) {
           .querySelectorAll('button')
           .forEach((element) => element.removeAttribute('aria-current'));
         thumbnail.querySelector('button').setAttribute('aria-current', true);
+        const rail = this.elements.thumbnails;
+        if (this.mql.matches && this.dataset.desktopLayout === 'thumbnail' && rail.scrollHeight > rail.clientHeight) {
+          const bounds = rail.getBoundingClientRect();
+          const item = thumbnail.getBoundingClientRect();
+          if (item.top < bounds.top + 4) rail.scrollTop += item.top - bounds.top - 4;
+          else if (item.bottom > bounds.bottom - 4) rail.scrollTop += item.bottom - bounds.bottom + 4;
+          return;
+        }
         if (this.elements.thumbnails.isSlideVisible(thumbnail, 10)) return;
 
         this.elements.thumbnails.slider.scrollTo({ left: thumbnail.offsetLeft });
