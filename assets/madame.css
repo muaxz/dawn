@@ -113,7 +113,27 @@ body .utility-bar.color-scheme-1 {
   overflow-wrap: anywhere;
 }
 .madame-nav span { font-size: 1.4rem; }
-.product-grid .card__heading { font-size: clamp(1.9rem,1.65vw,2.6rem); line-height: 1.18; }
+/* Match the catalog's 2:3 photos and keep the full hem in view. */
+.product-card-wrapper .card--media:not(.card--horizontal) > .card__inner.ratio::before {
+  padding-bottom: 150%;
+}
+.product-card-wrapper .card__media .media img {
+  object-fit: contain;
+  background: #f5f2ef;
+}
+.product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading {
+  font-size: clamp(1.6rem, 1.45vw, 2.2rem);
+  line-height: 1.2;
+  min-height: 3.6em;
+  text-wrap: balance;
+}
+.product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading > a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 .product-grid .card__information,.product-grid .card-information { text-align: center; }
 .product-grid .card-information .price { font-size: 1.5rem; }
 .product__info-container .product__title h1 { line-height: 1.08; }
