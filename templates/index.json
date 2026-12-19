@@ -34,6 +34,9 @@
         "padding_bottom": 64
       }
     },
+    "fit_guide": {
+      "type": "fit-guide"
+    },
     "appointments": {
       "type": "boutique-appointments",
       "settings": {
@@ -45,6 +48,7 @@
   "order": [
     "image_banner",
     "featured_collection",
+    "fit_guide",
     "appointments"
   ]
 }

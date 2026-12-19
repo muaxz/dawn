@@ -76,6 +76,9 @@
         "padding_bottom": 0
       }
     },
+    "fit_guide": {
+      "type": "fit-guide"
+    },
     "related-products": {
       "type": "related-products",
       "settings": {
@@ -98,6 +101,7 @@
   "order": [
     "main",
     "disclosures",
+    "fit_guide",
     "related-products"
   ]
 }

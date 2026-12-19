@@ -1,0 +1,73 @@
+{%- assign tutorial = settings.fit_tutorial -%}
+{%- assign film = settings.fit_film -%}
+{% if film != blank or tutorial != blank %}
+  <section class="fit-guide page-width" aria-labelledby="FitGuide-{{ section.id }}">
+    <div class="fit-guide__panel">
+      <div>
+        <p class="visit-label">The fit guide</p>
+        <h2 id="FitGuide-{{ section.id }}">How to measure yourself</h2>
+        <p>Use a soft measuring tape and ask a friend to help. Keep the tape level and snug without pulling it tight.</p>
+        <dl>
+          <div><dt>Bust</dt><dd>Measure around the fullest part of your bust.</dd></div>
+          <div><dt>Waist</dt><dd>Bend to one side and measure around the crease at your natural waist.</dd></div>
+          <div><dt>Hips</dt><dd>Stand with feet together and measure around the fullest part of your hips and seat.</dd></div>
+        </dl>
+      </div>
+      <figure>
+        {% if film != blank %}
+          {{ film | video_tag: image_size: '1200x', controls: true, preload: 'none', playsinline: true }}
+        {% else %}
+          <iframe
+            title="How to measure yourself for a dress"
+            src="https://www.youtube-nocookie.com/embed/{{ tutorial.id | escape }}"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen
+          ></iframe>
+          <figcaption>
+            <a href="https://www.youtube.com/watch?v={{ tutorial.id | escape }}" target="_blank" rel="noopener noreferrer">
+              Watch on YouTube{% if tutorial.id == 'nb6EPRq_k_U' %} &middot; The Knot{% endif %} &nearr;
+            </a>
+          </figcaption>
+        {% endif %}
+      </figure>
+    </div>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .fit-guide { padding-block: clamp(2rem, 4vw, 5rem); }
+  .fit-guide__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 5rem);
+    padding: clamp(2rem, 4vw, 5rem);
+    background: #f5eee7;
+    color: var(--madame-ink);
+    font: 400 1.6rem/1.55 'Madame DM Sans', sans-serif;
+    letter-spacing: normal;
+  }
+  .fit-guide h2 { margin: 1rem 0 1.6rem; font-size: clamp(3.4rem, 3.6vw, 5rem); line-height: 1.08; }
+  .fit-guide :is(p, figure, dd) { margin: 0; }
+  .fit-guide dl { margin: 2rem 0 0; }
+  .fit-guide dl div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; border-top: 1px solid #dccfc5; padding-block: 1rem; }
+  .fit-guide dt { font-weight: 600; }
+  .fit-guide :is(iframe, video) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #241b1d; }
+  .fit-guide figcaption { margin-top: 1rem; font-size: 1.4rem; }
+  .fit-guide a { color: inherit; text-underline-offset: .35rem; }
+  @media (max-width: 989px) {
+    .fit-guide__panel { grid-template-columns: minmax(0, 1fr); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Dress measurement guide",
+  "settings": [
+    { "type": "paragraph", "content": "Choose the video for all pages under Theme settings > Dress measurement guide." }
+  ],
+  "presets": [{ "name": "Dress measurement guide" }]
+}
+{% endschema %}

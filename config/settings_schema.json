@@ -8,6 +8,13 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Dress measurement guide",
+    "settings": [
+      { "type": "video", "id": "fit_film", "label": "Your own video", "info": "Replaces the YouTube video on all pages." },
+      { "type": "video_url", "id": "fit_tutorial", "label": "YouTube tutorial", "accept": ["youtube"], "default": "https://www.youtube.com/watch?v=nb6EPRq_k_U" }
+    ]
+  },
+  {
     "name": "Boutique contact",
     "settings": [
       { "type": "text", "id": "boutique_street", "label": "Street address", "default": "42 Raftus Square" },
