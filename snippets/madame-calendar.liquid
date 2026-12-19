@@ -51,6 +51,36 @@
     </fieldset>
     <p role="alert" tabindex="-1"></p>
   </form>
+  <section class="mb-receipt" tabindex="-1" aria-label="Appointment confirmed" hidden>
+    <div class="mb-receipt-top">
+      <svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56" fill="none">
+        <circle cx="24" cy="24" r="24" fill="#205442"/>
+        <path d="M14 24l7 7 14-15" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2>Appointment confirmed</h2>
+      <p>We look forward to seeing you at Madame Bridal Boutique.</p>
+    </div>
+    <div class="mb-receipt-body">
+      <div class="mb-ticket">
+        <div class="mb-date-tile" aria-hidden="true"><span data-month></span><strong data-day></strong></div>
+        <div>
+          <strong data-service-name></strong>
+          <div data-date></div>
+          <div data-time></div>
+        </div>
+      </div>
+      {% if settings.boutique_street != blank and settings.boutique_city != blank %}
+        {%- assign destination = settings.boutique_street | append: ', ' | append: settings.boutique_city | append: ', Canada' -%}
+        <div class="mb-location">
+          <div>{{ settings.boutique_street | escape }}<br>{{ settings.boutique_city | escape }}</div>
+          <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination | url_encode }}" target="_blank" rel="noopener noreferrer">Get directions &nearr;</a>
+        </div>
+      {% endif %}
+      <p class="mb-reference">Booking reference <strong data-ref></strong></p>
+      <p data-sent hidden>Check your email for your confirmation and a link to change or cancel your visit at least 24 hours in advance.</p>
+      <p data-unsent hidden>We couldn&rsquo;t send your email. Save these details and call the boutique if you need to make changes.</p>
+    </div>
+  </section>
   <noscript>Enable JavaScript or call the boutique to book.</noscript>
 </madame-calendar>
 <script src="{{ 'madame-calendar.js' | asset_url }}" defer></script>

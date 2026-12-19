@@ -95,8 +95,20 @@ if (!customElements.get('madame-calendar')) customElements.define('madame-calend
           const {ref,emailed}=await r.json();
           clearInterval(this.timer);
           fields.hidden=true;
-          error.textContent='Confirmed. '+el('.mb-summary').textContent+'. Reference '+ref+'. '+(emailed?'Check your email.':'Please save these details.');
-          error.focus();return;
+          error.textContent='';
+          const receipt=el('.mb-receipt');
+          el('[data-service-name]').textContent=data.service;
+          el('[data-month]').textContent=show(day,{month:'short'});
+          el('[data-day]').textContent=date(day).getUTCDate();
+          el('[data-date]').textContent=show(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+          el('[data-time]').textContent=time(slot)+' Ottawa time \u00b7 1 hour';
+          el('[data-ref]').textContent=ref;
+          el('[data-sent]').hidden=!emailed;
+          el('[data-unsent]').hidden=!!emailed;
+          receipt.hidden=false;
+          receipt.focus({preventScroll:true});
+          receipt.scrollIntoView({block:'start'});
+          return;
         }
         sending=false;fields.disabled=false;
         if(r.status===409){select('');error.textContent='That time was just taken. Choose another time.';await refresh();}

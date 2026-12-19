@@ -29,3 +29,68 @@ madame-calendar {scroll-margin-top:15rem}
 .mb-current {font:normal 2.4rem/1.35 var(--madame-serif)}
 .mb-manage {background:#f5eee7;padding:clamp(1.6rem,4vw,3.5rem)}
 .mb-manage .button {margin:0.6rem .6rem .6rem 0}
+
+/* Booking confirmation */
+.mb-receipt {
+  max-width: 64rem;
+  margin: auto;
+  scroll-margin-top: 14rem;
+  background: white;
+  border: 1px solid #e4d9d0;
+  border-radius: 1.6rem;
+  box-shadow: 0 1.2rem 4rem #4128320d;
+  overflow: hidden;
+  font: 400 1.6rem/1.55 'Madame DM Sans', sans-serif;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.mb-receipt p { margin: 0; }
+.mb-receipt-top {
+  text-align: center;
+  background: #f6f0e9;
+  padding: 3rem 2rem;
+}
+.mb-receipt-top svg { display: block; margin: auto; }
+.mb-receipt-top h2 { margin: 1.6rem 0 .8rem; font-size: clamp(3.2rem, 5vw, 4.6rem); line-height: 1.06; }
+.mb-receipt-body { padding: 0 clamp(1.8rem, 4vw, 4rem) 2.6rem; }
+.mb-ticket, .mb-location, .mb-receipt .mb-reference {
+  display: flex;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 2rem 0;
+}
+.mb-ticket, .mb-location { border-bottom: 1px solid #e9e0d9; }
+.mb-date-tile {
+  flex: none;
+  width: 7.2rem;
+  border: 1px solid #ded2ca;
+  border-radius: .9rem;
+  text-align: center;
+  overflow: hidden;
+}
+.mb-date-tile span {
+  display: block;
+  padding: .25rem;
+  font-size: 1.3rem;
+  color: white;
+  background: var(--madame-ink);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.mb-date-tile strong { font: 400 3.6rem/1.35 var(--madame-serif); }
+.mb-ticket [data-service-name] { display: block; font: 400 2.6rem/1.2 var(--madame-serif); margin-bottom: .5rem; }
+.mb-location, .mb-reference { justify-content: space-between; flex-wrap: wrap; }
+.mb-location a { color: #205442; font-weight: 600; text-underline-offset: .4rem; }
+.mb-reference strong { user-select: all; letter-spacing: .05em; }
+.mb-receipt [data-sent] { color: #594b50; }
+.mb-receipt [data-unsent] { background: #fff5df; padding: 1.5rem; border-radius: .6rem; }
+@media (max-width: 480px) {
+  .mb-ticket { gap: 1.2rem; align-items: flex-start; }
+  .mb-date-tile { width: 5.4rem; }
+  .mb-date-tile strong { font-size: 3rem; }
+  .mb-ticket [data-service-name] { font-size: 2.3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb-receipt-top svg { animation: mb-check-in .45s ease-out; }
+  @keyframes mb-check-in { from { opacity: 0; transform: scale(.75); } }
+}

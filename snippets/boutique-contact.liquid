@@ -7,7 +7,7 @@
 {%- if phone != blank -%}
   {%- capture whatsapp -%}
     <a class="boutique-chat" href="https://wa.me/{{ phone | escape }}{% if item != blank %}?text={{ 'Hello Madame Bridal Boutique! I have a question about ' | append: item.title | append: '.' | url_encode }}{% endif %}" target="_blank" rel="noopener noreferrer">
-      <span aria-hidden="true">{{ 'icon-chat-bubble.svg' | inline_asset_content }}</span>
+      <span aria-hidden="true">{{ 'icon-whatsapp.svg' | inline_asset_content }}</span>
       {% if item != blank %}Ask about this item on WhatsApp{% else %}Chat on WhatsApp{% endif %}
     </a>
   {%- endcapture -%}
