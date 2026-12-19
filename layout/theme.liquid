@@ -319,6 +319,14 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+    {% style %}
+      @font-face {
+        font-family: 'Madame DM Sans';
+        src: url("{{ 'madame-dm-sans.woff2' | asset_url }}") format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+    {% endstyle %}
     {{ 'madame.css' | asset_url | stylesheet_tag }}
   </head>
 

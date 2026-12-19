@@ -32,6 +32,31 @@
 {%- endunless -%}
 {%- if card_product and card_product != empty -%}
   {%- liquid
+    assign card_name = card_product.title
+    assign uppercase_name = card_name | upcase
+    if card_name == uppercase_name and card_name contains ' '
+      assign words = card_name | split: ' '
+      assign card_name = ''
+      for word in words
+        assign label = word | capitalize
+        if word contains '0' or word contains '1' or word contains '2' or word contains '3' or word contains '4' or word contains '5' or word contains '6' or word contains '7' or word contains '8' or word contains '9'
+          assign label = word
+        elsif word == 'V-NECK' or word == 'A-LINE'
+          assign label = word | slice: 0 | append: '-'
+          assign suffix = word | split: '-' | last | capitalize
+          assign label = label | append: suffix
+        elsif word == 'XS' or word == 'XL' or word == 'XXL' or word == 'XXS' or word == 'USA'
+          assign label = word
+        elsif forloop.first == false and forloop.last == false
+          case word
+            when 'AND', 'WITH', 'OF', 'THE', 'IN', 'FOR'
+              assign label = word | downcase
+          endcase
+        endif
+        assign card_name = card_name | append: ' ' | append: label
+      endfor
+      assign card_name = card_name | strip
+    endif
     assign ratio = 1
     if card_product.featured_media and media_aspect_ratio == 'portrait'
       assign ratio = 0.8
@@ -135,7 +160,7 @@
                   class="full-unstyled-link"
                   aria-labelledby="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}{% endif %}"
                 >
-                  {{ card_product.title | escape }}
+                  {{ card_name | escape }}
                 </a>
               </h3>
             </div>
@@ -172,8 +197,13 @@
                 class="full-unstyled-link"
                 aria-labelledby="CardLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} Badge-{{ section_id }}-{{ card_product.id }}{% endif %}"
               >
-                {{ card_product.title | escape }}
+                {{ card_name | escape }}
               </a>
+              {%- unless horizontal_class -%}
+                <svg class="madame-card-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none">
+                  <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+              {%- endunless -%}
             </h3>
             <div class="card-information">
               {%- if show_vendor -%}

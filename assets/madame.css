@@ -113,29 +113,121 @@ body .utility-bar.color-scheme-1 {
   overflow-wrap: anywhere;
 }
 .madame-nav span { font-size: 1.4rem; }
-/* Match the catalog's 2:3 photos and keep the full hem in view. */
+/* Dress catalog */
+.product-grid > .grid__item > product-component { height: 100%; }
+.product-grid .product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__information {
+  display: flex;
+  flex-direction: column;
+}
+.product-grid .product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading {
+  min-height: 0;
+  flex-grow: 1;
+}
+.product-grid {
+  --grid-desktop-horizontal-spacing: clamp(1.6rem, 1.8vw, 2.6rem);
+  --grid-desktop-vertical-spacing: 3.4rem;
+  --grid-mobile-horizontal-spacing: 1.2rem;
+  --grid-mobile-vertical-spacing: 2.2rem;
+}
+.product-card-wrapper {
+  --card-type: 'Madame DM Sans', 'Segoe UI', sans-serif;
+  --card-accent: #744054;
+  --card-lines: 2;
+  font-family: var(--card-type);
+}
 .product-card-wrapper .card--media:not(.card--horizontal) > .card__inner.ratio::before {
   padding-bottom: 150%;
 }
+.product-card-wrapper .card--media:not(.card--horizontal) .card__media {
+  background: #f3efeb;
+  border-radius: 0.6rem;
+}
 .product-card-wrapper .card__media .media img {
   object-fit: contain;
-  background: #f5f2ef;
+  background: #f3efeb;
+}
+.product-card-wrapper .card--standard:not(.card--horizontal) > .card__content .card__information {
+  padding: 1.5rem .1rem .3rem;
+  text-align: left;
 }
 .product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading {
-  font-size: clamp(1.6rem, 1.45vw, 2.2rem);
-  line-height: 1.2;
-  min-height: 3.6em;
-  text-wrap: balance;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #30252a;
+  font: 560 clamp(1.55rem, 1.25vw, 1.75rem)/1.36 var(--card-type);
+  letter-spacing: -.018em;
+  min-height: calc(1.36em * var(--card-lines));
 }
 .product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading > a {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: var(--card-lines);
   overflow: hidden;
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
-.product-grid .card__information,.product-grid .card-information { text-align: center; }
-.product-grid .card-information .price { font-size: 1.5rem; }
+.madame-card-arrow {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: .25rem .3rem 0 0;
+  color: #826c72;
+  pointer-events: none;
+}
+.product-card-wrapper .card--text .madame-card-arrow { display: none; }
+.product-card-wrapper .card:not(.card--horizontal) .card-information {
+  text-align: left;
+  margin-top: .6rem;
+}
+.product-card-wrapper .card-information .price {
+  font: 470 1.5rem/1.45 var(--card-type);
+  letter-spacing: .01em;
+  color: #65555b;
+  font-variant-numeric: tabular-nums;
+}
+.product-card-wrapper .card-information .price.price--on-sale .price-item--sale {
+  color: #92334b;
+  font-weight: 620;
+}
+.product-card-wrapper .card-information .price s.price-item--regular {
+  font-size: .9em;
+  color: #776c6e;
+}
+.product-card-wrapper .card__badge .badge {
+  font: 600 1.1rem/1.25 var(--card-type);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: .65rem 1rem;
+  border-radius: .25rem;
+  border: 0;
+  background: var(--madame-ink);
+  color: #fff;
+}
+@media (hover: hover) {
+  .product-card-wrapper:is(:hover,:focus-within) .card__heading a { color: var(--card-accent); }
+  .product-card-wrapper:is(:hover,:focus-within) .madame-card-arrow {
+    color: var(--card-accent);
+    transform: translate(.2rem,-.2rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .madame-card-arrow { transition: transform .25s ease, color .25s ease; }
+  .product-card-wrapper .card__heading a { transition: color .25s ease; }
+}
+@media (max-width: 749px) {
+  .product-card-wrapper { --card-lines: 3; }
+  .product-card-wrapper .card--standard:not(.card--horizontal) > .card__content .card__information {
+    padding-top: 1.1rem;
+  }
+  .product-card-wrapper .card--media:not(.card--horizontal) > .card__content .card__heading {
+    font-size: 1.45rem;
+    gap: .4rem;
+  }
+  .product-card-wrapper .card-information .price { font-size: 1.35rem; }
+  .product-card-wrapper .madame-card-arrow { display: none; }
+}
 .product__info-container .product__title h1 { line-height: 1.08; }
 body .footer.color-scheme-1 { background: #f5eee7; }
 .footer .footer-block__heading { font-size: 3.2rem; }
