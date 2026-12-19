@@ -496,6 +496,7 @@
                     section_id: section.id,
                     show_pickup_availability: true
                   -%}
+                  {% render 'boutique-contact', item: product %}
                   {% render 'visit-links' %}
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}

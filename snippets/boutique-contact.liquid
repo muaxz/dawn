@@ -1,0 +1,42 @@
+{%- liquid
+  assign phone = settings.boutique_phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+'
+  assign street = settings.boutique_street
+  assign city = settings.boutique_city
+  assign destination = street | append: ', ' | append: city | append: ', Canada'
+-%}
+{%- if phone != blank -%}
+  {%- capture whatsapp -%}
+    <a class="boutique-chat" href="https://wa.me/{{ phone | escape }}{% if item != blank %}?text={{ 'Hello Madame Bridal Boutique! I have a question about ' | append: item.title | append: '.' | url_encode }}{% endif %}" target="_blank" rel="noopener noreferrer">
+      <span aria-hidden="true">{{ 'icon-chat-bubble.svg' | inline_asset_content }}</span>
+      {% if item != blank %}Ask about this item on WhatsApp{% else %}Chat on WhatsApp{% endif %}
+    </a>
+  {%- endcapture -%}
+{%- endif -%}
+{% if item != blank %}
+  {% if phone != blank %}<div class="boutique-item-chat">{{ whatsapp }}</div>{% endif %}
+{% else %}
+  <section class="boutique-info page-width" aria-label="Boutique contact details">
+    <div>
+      <h2>Visit the boutique</h2>
+      {% if street != blank and city != blank %}
+        <address>{{ street | escape }}<br>{{ city | escape }}</address>
+        <a class="boutique-directions" target="_blank" rel="noopener noreferrer"
+          href="https://www.google.com/maps/dir/?api=1&amp;destination={{ destination | url_encode }}">
+          <span aria-hidden="true">{{ 'icon-map-pin.svg' | inline_asset_content }}</span>Get directions
+        </a>
+      {% endif %}
+    </div>
+    <div>
+      <h2>Get in touch</h2>
+      {% if phone != blank %}<a href="tel:+{{ phone | escape }}">{{ settings.boutique_phone | escape }}</a>{% endif %}
+      {% if settings.boutique_email != blank %}
+        <a href="mailto:{{ settings.boutique_email | escape }}">{{ settings.boutique_email | escape }}</a>
+      {% endif %}
+      {{ whatsapp }}
+    </div>
+    <div>
+      <h2>Plan your visit</h2>
+      {% render 'visit-links' %}
+    </div>
+  </section>
+{% endif %}

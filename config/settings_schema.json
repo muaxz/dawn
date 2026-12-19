@@ -8,6 +8,15 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Boutique contact",
+    "settings": [
+      { "type": "text", "id": "boutique_street", "label": "Street address", "default": "42 Raftus Square" },
+      { "type": "text", "id": "boutique_city", "label": "City, province and postal code", "default": "Nepean, Ottawa, ON K2J 1J3" },
+      { "type": "text", "id": "boutique_phone", "label": "Phone and WhatsApp", "default": "+1 (343) 597-1810", "info": "Include the country code." },
+      { "type": "text", "id": "boutique_email", "label": "Email", "default": "madamebridalboutique@gmail.com" }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {
