@@ -244,7 +244,7 @@ body .footer.color-scheme-1 { background: #f5eee7; }
   .madame-nav a { flex-basis: 45%; gap: .4rem; font-size: 1.45rem; padding: 1.3rem .6rem; }
 }
 
-/* Use Dawn's thumbnail controls, with a rail sized by the main image. */
+/* Use Dawn's thumbnail controls, with a rail sized by its thumbnails. */
 .product--thumbnail media-gallery .thumbnail img {
   object-fit: contain;
   background: #f5f2ef;
@@ -265,9 +265,7 @@ body .footer.color-scheme-1 { background: #f5eee7; }
   }
   .product--thumbnail media-gallery > .thumbnail-slider {
     grid-area: 1 / 1;
-    contain: size;
-    overflow-y: auto;
-    scrollbar-width: thin;
+    align-self: start;
     padding: 4px;
   }
   .product--thumbnail media-gallery .thumbnail-slider > .slider-button {
