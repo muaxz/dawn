@@ -1,0 +1,61 @@
+{% doc %}
+  Collects optional fit measurements as Shopify line item properties.
+  @param {string} product_form_id - The parent product form's unique ID.
+{% enddoc %}
+
+<div class="fit-measurements" role="group" aria-labelledby="{{ product_form_id }}-fit-title">
+  <div class="fit-measurements__heading">
+    <span id="{{ product_form_id }}-fit-title"><strong>Measurements</strong> (optional)</span>
+    <select aria-label="Measurement unit" hidden>
+      <option value="in">Inches</option>
+      <option value="cm">Centimeters</option>
+    </select>
+  </div>
+  <p class="fit-measurements__notice">
+    {{- 'icon-warning.svg' | inline_asset_content -}}
+    We recommend sharing your measurements so we can help you choose the right size.
+  </p>
+
+  {%- assign measurements = 'Bust,Waist,Hip' | split: ',' -%}
+  {%- for measurement in measurements -%}
+    {%- assign field_id = product_form_id | append: '-' | append: measurement -%}
+    <div>
+      <div class="fit-measurements__label">
+        <label for="{{ field_id }}">Your {{ measurement }} Measurement</label>
+        <button
+          type="button"
+          aria-label="How to measure your {% if measurement == 'Hip' %}hips{% else %}{{ measurement | downcase }}{% endif %}"
+          aria-expanded="false"
+          aria-controls="{{ field_id }}-help"
+          hidden
+        >
+          {{- 'icon-info.svg' | inline_asset_content -}}
+        </button>
+      </div>
+      <p id="{{ field_id }}-help" class="fit-measurements__help" hidden>
+        {%- case measurement -%}
+          {%- when 'Bust' -%}
+            Measure around the fullest part of your bust, keeping the tape level.
+          {%- when 'Waist' -%}
+            Bend to one side to find your natural waist, then measure around the crease.
+          {%- when 'Hip' -%}
+            Stand with your feet together and measure around the fullest part of your hips and seat.
+        {%- endcase -%}
+      </p>
+      <div class="fit-measurements__field">
+        <input
+          id="{{ field_id }}"
+          type="number"
+          inputmode="decimal"
+          min="0.01"
+          step="any"
+          name="properties[{{ measurement }} (in)]"
+          data-measurement="{{ measurement }}"
+          aria-describedby="{{ field_id }}-unit"
+          autocomplete="off"
+        >
+        <span id="{{ field_id }}-unit">in</span>
+      </div>
+    </div>
+  {%- endfor -%}
+</div>

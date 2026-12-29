@@ -5,6 +5,7 @@
   @param {product} product - The product to purchase.
   @param {string} product_form_id - The product form's unique ID.
   @param {string} section_id - The section ID used to namespace the form and submit button.
+  @param {boolean} [show_measurements] - Show optional fit measurements on product pages.
   @param {boolean} [show_pickup_availability] - Whether to render pickup availability. Defaults to `false`.
   @param {object} [section] - The current section context, supplied implicitly when rendered from a section and used for IDs and pickup-availability colors.
 
@@ -61,6 +62,10 @@
 
         {%- if gift_card_recipient_feature_active -%}
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+        {%- endif -%}
+
+        {%- if show_measurements -%}
+          {%- render 'product-measurements', product_form_id: product_form_id -%}
         {%- endif -%}
 
         <div class="product-form__buttons">

@@ -367,6 +367,100 @@ a.product__text {
   max-width: 44rem;
 }
 
+.fit-measurements {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 44rem;
+  margin-bottom: 2.2rem;
+  text-align: start;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  letter-spacing: 0.02rem;
+}
+
+.fit-measurements__heading,
+.fit-measurements__label,
+.fit-measurements__field {
+  display: flex;
+  align-items: center;
+}
+
+.fit-measurements__heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.fit-measurements select,
+.fit-measurements input {
+  color: rgb(var(--color-foreground));
+  background: rgb(var(--color-background));
+  border: 1px solid rgba(var(--color-foreground), 0.3);
+  border-radius: var(--inputs-radius);
+  font: inherit;
+  padding: 0.6rem 1rem;
+}
+
+.fit-measurements__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 1rem 1.2rem;
+  background: #fff2f1;
+  color: #a12632;
+  border-inline-start: 3px solid currentColor;
+}
+
+.fit-measurements__notice svg {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.2rem;
+}
+
+.fit-measurements__label {
+  font-weight: var(--font-body-weight-bold);
+  margin-bottom: 0.4rem;
+}
+
+.fit-measurements__label button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  padding: 0.7rem;
+}
+
+.fit-measurements__label svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.fit-measurements__help {
+  margin: 0 0 0.8rem;
+}
+
+.fit-measurements__field {
+  position: relative;
+}
+
+.fit-measurements input {
+  width: 100%;
+  min-width: 0;
+  height: 4.4rem;
+  padding-inline-end: 4.4rem;
+  font-size: 1.6rem;
+}
+
+.fit-measurements__field span {
+  position: absolute;
+  inset-inline-end: 1.3rem;
+  pointer-events: none;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
 .product--no-media .product__info-container > modal-opener {
   display: block;
   text-align: center;

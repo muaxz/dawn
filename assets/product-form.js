@@ -15,11 +15,43 @@ if (!customElements.get('product-form')) {
         if (document.querySelector('cart-drawer')) this.submitButton.setAttribute('aria-haspopup', 'dialog');
 
         this.hideErrors = this.dataset.hideErrors === 'true';
+        this.measurements = this.form.querySelector('.fit-measurements');
+        if (this.measurements) this.setupMeasurements();
+      }
+
+      setupMeasurements() {
+        const units = this.measurements.querySelector('select');
+        const fields = this.measurements.querySelectorAll('[data-measurement]');
+        const updateProperty = (field) => {
+          if (field.value && field.validity.valid) {
+            field.name = `properties[${field.dataset.measurement} (${units.value})]`;
+          } else {
+            field.removeAttribute('name');
+          }
+          field.nextElementSibling.textContent = units.value;
+        };
+        units.hidden = false;
+        units.addEventListener('change', () => fields.forEach(updateProperty));
+        fields.forEach((field) => {
+          field.addEventListener('input', () => updateProperty(field));
+          updateProperty(field);
+        });
+
+        this.measurements.querySelectorAll('button').forEach((button) => {
+          const help = this.measurements.querySelector('#' + CSS.escape(button.getAttribute('aria-controls')));
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            help.hidden = !help.hidden;
+            button.setAttribute('aria-expanded', String(!help.hidden));
+          });
+        });
       }
 
       onSubmitHandler(evt) {
         evt.preventDefault();
         if (this.submitButton.getAttribute('aria-disabled') === 'true') return;
+        const invalidMeasurement = this.measurements?.querySelector('input:invalid');
+        if (invalidMeasurement) return invalidMeasurement.reportValidity();
 
         this.handleErrorMessage();
 
