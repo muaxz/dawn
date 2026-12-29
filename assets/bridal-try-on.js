@@ -1,0 +1,308 @@
+(() => {
+  if (customElements.get('bridal-try-on') || !window.HTMLDialogElement) return;
+
+  const endpoint = 'https://madame-bridal-tryon.ozerr-emre10.workers.dev';
+  const requestOptions = { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store' };
+  let loading;
+  function turnstile() {
+    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
+    if (loading) return loading;
+    loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const fail = () => {
+        clearTimeout(timer);
+        script.remove();
+        loading = null;
+        reject(new Error('Verification unavailable'));
+      };
+      const timer = setTimeout(fail, 16000);
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onerror = fail;
+      script.onload = () => {
+        if (!window.turnstile?.render) return fail();
+        clearTimeout(timer);
+        resolve(window.turnstile);
+      };
+      document.head.appendChild(script);
+    });
+    return loading;
+  }
+
+  // The gateway reconstructs the image URL using the boutique's own Shopify host.
+  function dressPath(src) {
+    if (!src) return '';
+    try {
+      const url = new URL(src, location.href);
+      let path = url.pathname;
+      if (url.hostname === 'cdn.shopify.com') path = path.replace(/^\/s\/files\/(?:\d+\/)+/, '/cdn/shop/');
+      return /^\/cdn\/shop\/(files|products)\/[^/]+\.(jpe?g|png|webp|avif)$/i.test(path) ? path : '';
+    } catch { return ''; }
+  }
+
+  // Redraw locally so the original file, name and camera metadata stay off the wire.
+  async function preparePhoto(file) {
+    if (file.size > 12000000 || !['image/jpeg','image/webp','image/png'].includes(file.type)) throw Error();
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    try {
+      await image.decode();
+      const width = image.naturalWidth, height = image.naturalHeight;
+      if (Math.min(width,height) < 128 || width * height > 52000000) throw Error();
+      const scale = Math.min(1, 1536 / Math.max(width, height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const quality of [.9,.76,.6]) {
+        const jpeg = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',quality));
+        if (jpeg?.type === 'image/jpeg' && jpeg.size <= 1600000) return jpeg;
+      }
+      throw Error();
+    } finally { URL.revokeObjectURL(image.src); }
+  }
+
+  const errors = {
+    verify: 'Please complete the security check again.',
+    image: 'Choose a different full-length photo and try again.',
+    large: 'Please try a smaller photo.',
+    garment: 'This dress photo is unavailable for try-on. Please try another colour or style.',
+    limit: 'The try-on limit has been reached. Please try again later.',
+    declined: 'We couldn’t create this preview. Try a clear photo of one fully dressed adult.',
+    offline: 'Virtual try-on is temporarily unavailable.',
+    provider: 'We couldn’t create the preview. Please try again later.'
+  };
+
+  class FittingRoom extends HTMLElement {
+    connectedCallback() {
+      if (this.life || this.closest('quick-add-modal') || this.dataset.api !== endpoint) return;
+      this.life = new AbortController();
+      const {signal} = this.life;
+      const find = (selector) => this.querySelector(selector);
+      this.dialog = find('dialog');
+      this.pick = find('.bto-pick');
+      this.file = find('[type=file]');
+      this.consent = find('[type=checkbox]');
+      this.submit = find('[data-submit]');
+      this.status = find('.bto-status');
+      this.photo = find('[data-photo]');
+      this.result = find('.bto-result');
+      this.reference = find('[data-reference]');
+      this.editor = this.hasAttribute('data-editor');
+      this.formVariant = this.closest('product-info')?.querySelector('product-form form [name="id"]');
+      this.dress = dressPath(this.dataset.dress);
+      this.generation = 0;
+      this.session = 0;
+      this.verification = 0;
+      this.idle = true;
+      this.ready = this.editor;
+      find('[data-editor-note]').hidden = !this.editor;
+      if (this.editor) this.submit.textContent = 'AI off in theme editor';
+      const on = (node,event,fn) => node?.addEventListener(event,fn,{signal});
+      on(find('.bto-open'),'click',() => {
+        this.reset();
+        this.dialog.showModal();
+        this.dialog.scrollTop = 0;
+      });
+      for (const close of [find('.bto-close'),find('[data-done]')]) on(close,'click',()=>this.dialog.close());
+      on(this.dialog,'close',()=>this.reset());
+      on(window,'pagehide',()=>{ this.dialog.close(); this.reset(); });
+      on(this.pick,'click',()=>this.file.click());
+      on(this.file,'change',()=>this.choose());
+      on(this.consent,'change',()=>this.verify());
+      on(this.submit,'click',()=>this.generate());
+      on(find('.bto-another'),'click',()=>{ this.reset(); this.pick.focus(); });
+      on(this.formVariant,'change',()=>{ this.hidden = true; this.dialog.close(); });
+      on(this.closest('product-info'),'change',e=>{
+        if (e.target.closest('variant-selects')) this.hidden = true;
+      });
+      if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+        this.unsubscribe = subscribe(PUB_SUB_EVENTS.variantChange, ({data})=>{
+          if (data.sectionId !== this.dataset.section) return;
+          const next = data.html.querySelector('bridal-try-on');
+          this.dialog.close();
+          this.dress = dressPath(next?.dataset.dress);
+          if (this.dress) this.reference.src = next.dataset.dress;
+          this.sync();
+        });
+      }
+      this.sync();
+      if (!this.editor) this.loadStatus(signal);
+    }
+
+    disconnectedCallback() {
+      if (!this.life) return;
+      this.life.abort();
+      this.life = null;
+      this.unsubscribe?.();
+      this.dialog.close();
+      this.reset();
+    }
+
+    async loadStatus(signal) {
+      const deadline = setTimeout(()=>{ if (!signal.aborted) this.health?.abort(); },8000);
+      this.health = new AbortController();
+      try {
+        const resp = await fetch(endpoint + '/status', {...requestOptions,signal:this.health.signal});
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (signal.aborted || data.enabled !== true || !data.siteKey) return;
+        this.key = data.siteKey;
+        this.ready = true;
+        this.sync();
+      } catch { /* Purchasing still works when the preview service is offline. */ }
+      finally { clearTimeout(deadline); }
+    }
+
+    sync() {
+      this.hidden = !this.ready || !this.dress || (this.formVariant && !this.formVariant.value);
+      this.pick.disabled = this.consent.disabled = !this.idle;
+      this.submit.disabled = this.editor || !this.idle || !this.blob || !this.consent.checked || !this.token;
+      this.querySelector('.bto-inner').setAttribute('aria-busy',String(!this.idle));
+    }
+
+    note(message='', error=false) {
+      this.status.textContent = message;
+      this.status.toggleAttribute('data-error',error);
+    }
+
+    clearWidget() {
+      ++this.verification;
+      this.token = '';
+      if (this.widget != null) window.turnstile?.remove(this.widget);
+      this.widget = null;
+      this.querySelector('[data-verification]').replaceChildren();
+    }
+
+    clearPhoto() {
+      ++this.generation;
+      this.blob = null;
+      if (this.photo.src) URL.revokeObjectURL(this.photo.src);
+      this.photo.removeAttribute('src');
+      this.photo.hidden = true;
+      this.file.value = '';
+      this.querySelector('.bto-placeholder').hidden = false;
+      this.querySelector('[data-pick-label]').textContent = 'Choose a photo';
+    }
+
+    reset() {
+      ++this.session;
+      this.job?.abort();
+      this.idle = true;
+      this.clearPhoto();
+      this.clearWidget();
+      this.consent.checked = false;
+      this.result.hidden = true;
+      this.result.querySelector('img').removeAttribute('src');
+      this.querySelector('.bto-inputs').hidden = this.submit.hidden = false;
+      if (!this.editor) this.submit.textContent = 'Preview this dress';
+      this.note();
+      this.sync();
+    }
+
+    async choose() {
+      const file = this.file.files[0];
+      if (!file || !this.idle) return;
+      if (this.blob) this.consent.checked = false;
+      this.clearPhoto();
+      this.clearWidget();
+      this.sync();
+      const id = this.generation;
+      this.note('Preparing your photo on this device…');
+      try {
+        const blob = await preparePhoto(file);
+        if (id !== this.generation || !this.dialog.open) return;
+        this.blob = blob;
+        this.photo.src = URL.createObjectURL(blob);
+        this.photo.hidden = false;
+        this.querySelector('.bto-placeholder').hidden = true;
+        this.querySelector('[data-pick-label]').textContent = 'Change photo';
+        this.note();
+        if (this.consent.checked && this.widget == null) this.verify();
+      } catch {
+        if (id === this.generation) this.note('Choose a readable JPG, PNG or WebP photo up to 12 MB.',true);
+      }
+    }
+
+    async verify() {
+      this.clearWidget();
+      this.sync();
+      if (!this.consent.checked || !this.blob || this.editor || !this.dialog.open) return;
+      const id = this.verification;
+      const active = () => this.verification === id && this.dialog.open;
+      const failed = () => {
+        if (active()) {
+          this.token = '';
+          this.note('Verification unavailable. Uncheck and recheck the consent box to retry.',true);
+          this.sync();
+        }
+        return true;
+      };
+      try {
+        const api = await turnstile();
+        if (!active()) return;
+        const container = this.querySelector('[data-verification]');
+        this.widget = api.render(container, {
+          sitekey:this.key, action:'bridal_tryon', theme:'light',
+          size:container.clientWidth<300?'compact':'flexible', 'response-field':false,
+          callback:token=>{
+            if (!active()) return;
+            this.token = token;
+            this.sync();
+          },
+          'error-callback':failed,
+          'expired-callback':()=>{ if (active()) { this.token=''; this.sync(); } }
+        });
+      } catch { failed(); }
+    }
+
+    async generate() {
+      if (this.submit.disabled || this.editor || !this.dialog.open || !this.ready || !this.idle) return;
+      const id = this.session;
+      const job = this.job = new AbortController();
+      const timeout = setTimeout(()=>job.abort(),110000);
+      this.idle = false;
+      this.sync();
+      this.submit.textContent = 'Creating your preview…';
+      this.note('Please keep this window open. Your preview may take a minute.');
+      try {
+        const response = await fetch(endpoint+'/try-on',{
+          ...requestOptions,method:'POST',signal:job.signal,body:this.blob,
+          headers:{'Content-Type':'image/jpeg','X-Tryon-Consent':'adult-self-v1',
+            'X-Tryon-Dress':this.dress,'X-Turnstile-Token':this.token}
+        });
+        const payload = await response.json();
+        if (id !== this.session || !this.dialog.open) return;
+        if (!response.ok) throw new Error(payload.error);
+        if (!['image/png','image/jpeg','image/webp'].includes(payload.mimeType) || !payload.data) throw Error();
+        const output = this.result.querySelector('img');
+        output.src = 'data:'+payload.mimeType+';base64,'+payload.data;
+        await output.decode();
+        if (id !== this.session || !this.dialog.open) return;
+        this.clearWidget();
+        this.clearPhoto();
+        this.note('Your AI preview is ready.');
+        this.querySelector('.bto-inputs').hidden = this.submit.hidden = true;
+        this.result.hidden = false;
+        this.querySelector('[data-done]').focus({preventScroll:true});
+        this.dialog.scrollTop = 0;
+      } catch (error) {
+        if (id !== this.session || !this.dialog.open) return;
+        this.note(Object.hasOwn(errors,error.message) ? errors[error.message] : errors.provider,true);
+        this.clearWidget();
+        if (!['limit','offline','garment'].includes(error.message)) this.verify();
+      } finally {
+        clearTimeout(timeout);
+        if (id === this.session) {
+          this.idle = true;
+          this.submit.textContent = 'Preview this dress';
+          this.sync();
+        }
+      }
+    }
+  }
+  customElements.define('bridal-try-on', FittingRoom);
+})();

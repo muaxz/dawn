@@ -489,6 +489,11 @@
                     product_form_id: product_form_id
                   %}
                 {%- when 'buy_buttons' -%}
+                  {%- if block.settings.enable_try_on and product.featured_image and product.gift_card? == false -%}
+                    {%- unless product.tags contains 'no-try-on' -%}
+                      {% render 'bridal-try-on', product: product, section_id: section.id %}
+                    {%- endunless -%}
+                  {%- endif -%}
                   {%- render 'buy-buttons',
                     block: block,
                     product: product,
@@ -927,6 +932,13 @@
       "name": "t:sections.main-product.blocks.buy_buttons.name",
       "limit": 1,
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "enable_try_on",
+          "label": "Show virtual dress try-on",
+          "info": "Appears when the try-on service is ready. Add the no-try-on tag to exclude a product.",
+          "default": true
+        },
         {
           "type": "checkbox",
           "id": "show_dynamic_checkout",
