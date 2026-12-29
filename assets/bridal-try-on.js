@@ -65,6 +65,32 @@
     } finally { URL.revokeObjectURL(image.src); }
   }
 
+  // Keep the original preview intact. Only the local export gets the boutique name.
+  async function previewFile(image, name) {
+    const canvas = document.createElement('canvas');
+    const width = canvas.width = image.naturalWidth;
+    const height = canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fffcf7';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(image, 0, 0);
+
+    const size = Math.min(width, height) * .028;
+    const shade = ctx.createLinearGradient(0, height - size * 4, 0, height);
+    shade.addColorStop(0, 'rgba(33, 15, 24, 0)');
+    shade.addColorStop(1, 'rgba(33, 15, 24, .68)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, height - size * 4, width, size * 4);
+    ctx.font = size + 'px Georgia, serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fffcf7';
+    ctx.fillText('Madame Bridal Boutique', width - size, height - size);
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .95));
+    if (!blob) throw new Error('Export unavailable');
+    return new File([blob], name, {type:blob.type});
+  }
+
   const errors = {
     verify: 'Please complete the security check again.',
     image: 'Choose a different full-length photo and try again.',
@@ -93,6 +119,9 @@
       this.elapsed = find('[data-elapsed]');
       this.photo = find('[data-photo]');
       this.result = find('.bto-result');
+      this.download = find('[data-download]');
+      this.share = find('[data-share]');
+      this.exportNote = find('.bto-export-note');
       this.reference = find('[data-reference]');
       this.editor = this.hasAttribute('data-editor');
       this.formVariant = this.closest('product-info')?.querySelector('product-form form [name="id"]');
@@ -119,6 +148,7 @@
       on(this.consent,'change',()=>this.sync());
       on(this.retry,'click',()=>this.verify());
       on(this.submit,'click',()=>this.generate());
+      on(this.share,'click',()=>this.sharePreview());
       on(find('.bto-another'),'click',()=>{ this.reset(); this.verify(); this.pick.focus(); });
       on(this.formVariant,'change',()=>{ this.hidden = true; this.dialog.close(); });
       on(this.closest('product-info'),'change',e=>{
@@ -216,9 +246,52 @@
       this.querySelector('[data-pick-label]').textContent = 'Choose a photo';
     }
 
+    clearExport() {
+      if (this.download.hasAttribute('href')) URL.revokeObjectURL(this.download.href);
+      this.download.removeAttribute('href');
+      this.exportFile = null;
+      this.download.hidden = this.share.hidden = this.exportNote.hidden = true;
+      this.share.disabled = false;
+    }
+
+    async prepareExport(image, id) {
+      try {
+        const file = await previewFile(image, this.download.download);
+        if (id !== this.session || !this.dialog.open) return;
+        this.download.href = URL.createObjectURL(file);
+        this.download.hidden = false;
+        // Prepare the file before the click so the native share sheet opens on that gesture.
+        if (navigator.share && navigator.canShare?.({files:[file]})) {
+          this.exportFile = file;
+          this.share.hidden = false;
+        }
+      } catch {
+        if (id !== this.session || !this.dialog.open || !this.download.hidden) return;
+        this.exportNote.textContent = 'The preview is ready, but the download is unavailable on this device.';
+        this.exportNote.hidden = false;
+      }
+    }
+
+    async sharePreview() {
+      const file = this.exportFile;
+      if (!file || this.share.disabled || !this.dialog.open) return;
+      this.share.disabled = true;
+      this.exportNote.hidden = true;
+      try {
+        await navigator.share({files:[file]});
+      } catch (error) {
+        if (file !== this.exportFile || error.name === 'AbortError') return;
+        this.exportNote.textContent = 'Download the image to share it from your device.';
+        this.exportNote.hidden = false;
+      } finally {
+        if (file === this.exportFile) this.share.disabled = false;
+      }
+    }
+
     reset() {
       ++this.session;
       this.job?.abort();
+      this.clearExport();
       this.clearPhoto();
       this.clearWidget();
       this.consent.checked = false;
@@ -317,11 +390,14 @@
         output.src = 'data:'+payload.mimeType+';base64,'+payload.data;
         await output.decode();
         if (id !== this.session || !this.dialog.open) return;
+        await this.prepareExport(output, id);
+        if (id !== this.session || !this.dialog.open) return;
         this.clearPhoto();
         this.note('Your AI preview is ready.');
         this.querySelector('.bto-inputs').hidden = true;
         this.result.hidden = false;
-        this.querySelector('[data-done]').focus({preventScroll:true});
+        const focusTarget = this.download.hidden ? this.querySelector('[data-done]') : this.download;
+        focusTarget.focus({preventScroll:true});
         this.dialog.scrollTop = 0;
       } catch (error) {
         if (id !== this.session || !this.dialog.open) return;

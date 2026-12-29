@@ -52,6 +52,17 @@ bridal-try-on .bto-close {
 .bto-inner button:disabled { opacity:.55; cursor:default; }
 .bto-inner .bto-another { display:block; margin:1rem auto 0; padding:1rem; }
 .bto-result img { display:block; width:100%; height:auto; max-height:52vh; object-fit:contain; }
+.bto-export { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1.4rem; }
+.bto-export [data-download], .bto-export [data-share] {
+  display:flex; flex:1 0 auto; align-items:center; justify-content:center; gap:.7rem;
+  min-height:4.6rem; padding:.9rem 1.2rem; border:1px solid #853650; border-radius:var(--buttons-radius, 0);
+  color:#853650; font-weight:600; font-size:1.45rem; text-decoration:none;
+}
+.bto-export [data-download] { background:#853650; color:#fff; }
+.bto-export [data-download]:hover { background:#67273e; }
+.bto-export [data-share]:hover { background:#f3e8df; }
+.bto-export :focus-visible { outline:2px solid #67273e; outline-offset:3px; }
+.bto-export-note { color:#6d505b; font-size:1.3rem; }
 .bto-inner [data-editor-note] { padding:1rem; border-left:3px solid currentColor; background:#f3e8df; }
 .bto-inputs[aria-busy="true"] > :not(.bto-pair),
 .bto-inputs[aria-busy="true"] ~ [data-submit] { display:none; }
