@@ -88,6 +88,8 @@
       this.consent = find('[type=checkbox]');
       this.submit = find('[data-submit]');
       this.status = find('.bto-status');
+      this.progress = find('.bto-progress');
+      this.elapsed = find('[data-elapsed]');
       this.photo = find('[data-photo]');
       this.result = find('.bto-result');
       this.reference = find('[data-reference]');
@@ -161,7 +163,25 @@
       this.hidden = !this.ready || !this.dress || (this.formVariant && !this.formVariant.value);
       this.pick.disabled = this.consent.disabled = !this.idle;
       this.submit.disabled = this.editor || !this.idle || !this.blob || !this.consent.checked || !this.token;
-      this.querySelector('.bto-inner').setAttribute('aria-busy',String(!this.idle));
+      this.querySelector('.bto-inputs').setAttribute('aria-busy',String(!this.idle));
+    }
+
+    setLoading(active) {
+      clearInterval(this.timer);
+      this.idle = !active;
+      this.progress.hidden = !active;
+      this.querySelector('[data-pick-label]').textContent = active ? 'Your photo' : (this.blob ? 'Change photo' : 'Choose a photo');
+      this.sync();
+      if (!active) return;
+      const started = performance.now();
+      const tick = () => {
+        const seconds = Math.floor((performance.now() - started) / 1000);
+        this.elapsed.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+      };
+      tick();
+      this.timer = setInterval(tick, 1000);
+      this.note('Creating your preview…\nKeep this window open. This may take a minute.');
+      this.dialog.scrollTop = this.dialog.scrollHeight;
     }
 
     note(message='', error=false) {
@@ -191,16 +211,14 @@
     reset() {
       ++this.session;
       this.job?.abort();
-      this.idle = true;
       this.clearPhoto();
       this.clearWidget();
       this.consent.checked = false;
       this.result.hidden = true;
       this.result.querySelector('img').removeAttribute('src');
       this.querySelector('.bto-inputs').hidden = this.submit.hidden = false;
-      if (!this.editor) this.submit.textContent = 'Preview this dress';
       this.note();
-      this.sync();
+      this.setLoading(false);
     }
 
     async choose() {
@@ -264,10 +282,7 @@
       const id = this.session;
       const job = this.job = new AbortController();
       const timeout = setTimeout(()=>job.abort(),110000);
-      this.idle = false;
-      this.sync();
-      this.submit.textContent = 'Creating your preview…';
-      this.note('Please keep this window open. Your preview may take a minute.');
+      this.setLoading(true);
       try {
         const response = await fetch(endpoint+'/try-on',{
           ...requestOptions,method:'POST',signal:job.signal,body:this.blob,
@@ -297,9 +312,8 @@
       } finally {
         clearTimeout(timeout);
         if (id === this.session) {
-          this.idle = true;
-          this.submit.textContent = 'Preview this dress';
-          this.sync();
+          this.setLoading(false);
+          if (this.status.hasAttribute('data-error')) this.dialog.scrollTop = this.dialog.scrollHeight;
         }
       }
     }

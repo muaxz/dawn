@@ -6,8 +6,13 @@ bridal-try-on .bto-open, bridal-try-on .bto-primary {
   padding:1rem 1.6rem; border:1px solid currentColor; border-radius:var(--buttons-radius, 0);
   font-size:1.5rem; font-weight:550; letter-spacing:.035em;
 }
-bridal-try-on .bto-open { color:rgb(var(--color-foreground)); }
-bridal-try-on .bto-open:hover { background:rgba(var(--color-foreground),.055); }
+bridal-try-on .bto-open {
+  background:#853650; color:#fff; border-color:transparent; font-size:1.6rem; font-weight:600;
+  transition:background-color .18s ease;
+}
+bridal-try-on .bto-open svg { color:#ffe3bd; stroke-width:1.5; }
+bridal-try-on .bto-open:hover { background:#67273e; }
+bridal-try-on .bto-open:focus-visible { outline:2px solid #67273e; outline-offset:3px; }
 bridal-try-on dialog {
   position:fixed; inset:0; padding:0; margin:auto; width:min(52rem, 94vw); max-width:94vw;
   max-height:92vh; max-height:92dvh; border:0; background:#fffcf7; color:#412832;
@@ -48,9 +53,20 @@ bridal-try-on .bto-close {
 .bto-inner .bto-another { display:block; margin:1rem auto 0; padding:1rem; }
 .bto-result img { display:block; width:100%; height:auto; max-height:52vh; object-fit:contain; }
 .bto-inner [data-editor-note] { padding:1rem; border-left:3px solid currentColor; background:#f3e8df; }
-.bto-inner[aria-busy="true"] [data-submit]::before {
-  content:""; width:1.6rem; height:1.6rem; border:2px solid; border-right-color:transparent;
-  border-radius:50%; animation:bto-turn 1s linear infinite;
+.bto-inputs[aria-busy="true"] > :not(.bto-pair),
+.bto-inputs[aria-busy="true"] ~ [data-submit] { display:none; }
+.bto-inputs[aria-busy="true"] .bto-pick { opacity:1; }
+.bto-inputs[aria-busy="true"] [data-pick-label] { text-decoration:none; }
+.bto-progress {
+  display:grid; place-items:center; margin:2.4rem auto 1.2rem; color:#853650;
+  font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums;
 }
-@keyframes bto-turn { to { transform:rotate(360deg); } }
-@media (prefers-reduced-motion:reduce) { .bto-inner[aria-busy="true"] [data-submit]::before { animation:none; } }
+.bto-progress > * { grid-area:1 / 1; }
+.bto-progress:not([hidden]) + .bto-status { white-space:pre-line; text-align:center; margin-bottom:0; }
+.bto-progress:not([hidden]) + .bto-status::first-line { font-size:1.7rem; font-weight:600; line-height:1.8; }
+.bto-ring { display:block; width:68px; height:68px; animation:bto-turn .95s linear infinite; }
+@keyframes bto-turn { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) {
+  .bto-ring { animation:none; }
+  .bto-ring circle:last-child { display:none; }
+}

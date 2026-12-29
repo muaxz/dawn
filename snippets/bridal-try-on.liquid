@@ -46,10 +46,10 @@
         <p>Use a well-lit, full-length photo of yourself standing alone, fully dressed and facing the camera. Choose a JPG, PNG or WebP up to 12 MB.</p>
         <label class="bto-consent">
           <input type="checkbox">
-          <span>I’m 18 or older. This is my photo, and I agree to send it through Cloudflare to Google for an AI preview. Processing may take place outside Canada.</span>
+          <span>I’m 18 or older and consent to using my photo for AI virtual try-on.</span>
         </label>
-        <p class="bto-note">We don’t save your photo to your order. Closing clears this preview.
-          {% if shop.privacy_policy.body != blank %}<a href="{{ shop.privacy_policy.url }}" target="_blank" rel="noopener">Privacy policy</a>{% endif %}
+        <p class="bto-note">Your photo is processed by Cloudflare and Google and may be processed outside Canada.
+          {% if shop.privacy_policy.body != blank %}<a href="{{ shop.privacy_policy.url }}" target="_blank" rel="noopener">Privacy Policy</a>{% endif %}
         </p>
         <div data-verification></div>
       </div>
@@ -58,6 +58,13 @@
         <p>AI preview only. Colour, fabric and details may vary. Use your measurements or book a fitting to confirm your size.</p>
         <button type="button" class="bto-primary" data-done>Back to the dress</button>
         <button type="button" class="bto-another">Try another photo</button>
+      </div>
+      <div class="bto-progress" hidden aria-hidden="true">
+        <svg class="bto-ring" width="68" height="68" viewBox="0 0 68 68" fill="none" stroke-width="3">
+          <circle cx="34" cy="34" r="31" stroke="currentColor" opacity=".16"/>
+          <circle cx="34" cy="34" r="31" stroke="currentColor" stroke-linecap="round" stroke-dasharray="65 130"/>
+        </svg>
+        <span data-elapsed>0:00</span>
       </div>
       <p class="bto-status" role="status" aria-live="polite"></p>
       <button type="button" class="bto-primary" data-submit disabled>Preview this dress</button>
