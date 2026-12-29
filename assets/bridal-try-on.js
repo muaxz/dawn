@@ -87,6 +87,7 @@
       this.file = find('[type=file]');
       this.consent = find('[type=checkbox]');
       this.submit = find('[data-submit]');
+      this.retry = find('[data-retry]');
       this.status = find('.bto-status');
       this.progress = find('.bto-progress');
       this.elapsed = find('[data-elapsed]');
@@ -107,6 +108,7 @@
       on(find('.bto-open'),'click',() => {
         this.reset();
         this.dialog.showModal();
+        this.verify();
         this.dialog.scrollTop = 0;
       });
       for (const close of [find('.bto-close'),find('[data-done]')]) on(close,'click',()=>this.dialog.close());
@@ -114,9 +116,10 @@
       on(window,'pagehide',()=>{ this.dialog.close(); this.reset(); });
       on(this.pick,'click',()=>this.file.click());
       on(this.file,'change',()=>this.choose());
-      on(this.consent,'change',()=>this.verify());
+      on(this.consent,'change',()=>this.sync());
+      on(this.retry,'click',()=>this.verify());
       on(this.submit,'click',()=>this.generate());
-      on(find('.bto-another'),'click',()=>{ this.reset(); this.pick.focus(); });
+      on(find('.bto-another'),'click',()=>{ this.reset(); this.verify(); this.pick.focus(); });
       on(this.formVariant,'change',()=>{ this.hidden = true; this.dialog.close(); });
       on(this.closest('product-info'),'change',e=>{
         if (e.target.closest('variant-selects')) this.hidden = true;
@@ -162,7 +165,10 @@
     sync() {
       this.hidden = !this.ready || !this.dress || (this.formVariant && !this.formVariant.value);
       this.pick.disabled = this.consent.disabled = !this.idle;
+      const waiting = !this.editor && this.idle && this.blob && this.consent.checked && !this.token && this.checking;
       this.submit.disabled = this.editor || !this.idle || !this.blob || !this.consent.checked || !this.token;
+      this.submit.hidden = !this.result.hidden || !this.retry.hidden;
+      if (!this.editor) this.submit.textContent = waiting ? 'Checking security…' : 'Preview this dress';
       this.querySelector('.bto-inputs').setAttribute('aria-busy',String(!this.idle));
     }
 
@@ -191,6 +197,8 @@
 
     clearWidget() {
       ++this.verification;
+      this.checking = false;
+      this.retry.hidden = true;
       this.token = '';
       if (this.widget != null) window.turnstile?.remove(this.widget);
       this.widget = null;
@@ -216,7 +224,7 @@
       this.consent.checked = false;
       this.result.hidden = true;
       this.result.querySelector('img').removeAttribute('src');
-      this.querySelector('.bto-inputs').hidden = this.submit.hidden = false;
+      this.querySelector('.bto-inputs').hidden = false;
       this.note();
       this.setLoading(false);
     }
@@ -226,7 +234,6 @@
       if (!file || !this.idle) return;
       if (this.blob) this.consent.checked = false;
       this.clearPhoto();
-      this.clearWidget();
       this.sync();
       const id = this.generation;
       this.note('Preparing your photo on this device…');
@@ -239,22 +246,25 @@
         this.querySelector('.bto-placeholder').hidden = true;
         this.querySelector('[data-pick-label]').textContent = 'Change photo';
         this.note();
-        if (this.consent.checked && this.widget == null) this.verify();
+        this.sync();
       } catch {
         if (id === this.generation) this.note('Choose a readable JPG, PNG or WebP photo up to 12 MB.',true);
       }
     }
 
+    // Turnstile checks the browser independently of the photo and consent.
     async verify() {
+      if (this.editor || !this.dialog.open || !this.ready) return;
       this.clearWidget();
+      this.checking = true;
       this.sync();
-      if (!this.consent.checked || !this.blob || this.editor || !this.dialog.open) return;
       const id = this.verification;
       const active = () => this.verification === id && this.dialog.open;
       const failed = () => {
         if (active()) {
           this.token = '';
-          this.note('Verification unavailable. Uncheck and recheck the consent box to retry.',true);
+          this.checking = false;
+          this.retry.hidden = false;
           this.sync();
         }
         return true;
@@ -265,29 +275,39 @@
         const container = this.querySelector('[data-verification]');
         this.widget = api.render(container, {
           sitekey:this.key, action:'bridal_tryon', theme:'light',
+          appearance:'interaction-only', 'refresh-expired':'auto',
           size:container.clientWidth<300?'compact':'flexible', 'response-field':false,
           callback:token=>{
             if (!active()) return;
+            this.checking = false;
+            this.retry.hidden = true;
             this.token = token;
             this.sync();
           },
           'error-callback':failed,
-          'expired-callback':()=>{ if (active()) { this.token=''; this.sync(); } }
+          'expired-callback':()=>{
+            if (!active()) return;
+            this.token = '';
+            this.checking = true;
+            this.sync();
+          }
         });
       } catch { failed(); }
     }
 
     async generate() {
-      if (this.submit.disabled || this.editor || !this.dialog.open || !this.ready || !this.idle) return;
+      if (this.editor || !this.dialog.open || !this.ready || !this.idle || !this.blob || !this.consent.checked || !this.token) return;
       const id = this.session;
       const job = this.job = new AbortController();
       const timeout = setTimeout(()=>job.abort(),110000);
+      const token = this.token;
+      this.clearWidget();
       this.setLoading(true);
       try {
         const response = await fetch(endpoint+'/try-on',{
           ...requestOptions,method:'POST',signal:job.signal,body:this.blob,
           headers:{'Content-Type':'image/jpeg','X-Tryon-Consent':'adult-self-v1',
-            'X-Tryon-Dress':this.dress,'X-Turnstile-Token':this.token}
+            'X-Tryon-Dress':this.dress,'X-Turnstile-Token':token}
         });
         const payload = await response.json();
         if (id !== this.session || !this.dialog.open) return;
@@ -297,17 +317,15 @@
         output.src = 'data:'+payload.mimeType+';base64,'+payload.data;
         await output.decode();
         if (id !== this.session || !this.dialog.open) return;
-        this.clearWidget();
         this.clearPhoto();
         this.note('Your AI preview is ready.');
-        this.querySelector('.bto-inputs').hidden = this.submit.hidden = true;
+        this.querySelector('.bto-inputs').hidden = true;
         this.result.hidden = false;
         this.querySelector('[data-done]').focus({preventScroll:true});
         this.dialog.scrollTop = 0;
       } catch (error) {
         if (id !== this.session || !this.dialog.open) return;
         this.note(Object.hasOwn(errors,error.message) ? errors[error.message] : errors.provider,true);
-        this.clearWidget();
         if (!['limit','offline','garment'].includes(error.message)) this.verify();
       } finally {
         clearTimeout(timeout);
