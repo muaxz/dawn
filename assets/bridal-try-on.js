@@ -115,10 +115,21 @@
       this.submit = find('[data-submit]');
       this.retry = find('[data-retry]');
       this.status = find('.bto-status');
+      this.heading = find('.bto-heading h2');
+      this.pair = find('.bto-pair');
+      this.inputs = find('.bto-inputs');
       this.progress = find('.bto-progress');
+      this.steps = this.progress.querySelectorAll('li');
+      this.wait = find('[data-wait]');
       this.elapsed = find('[data-elapsed]');
       this.photo = find('[data-photo]');
       this.result = find('.bto-result');
+      this.actions = find('.bto-actions');
+      this.original = find('[data-original]');
+      this.output = find('[data-output]');
+      this.views = this.result.querySelectorAll('button[data-view]');
+      this.slider = find('[type=range]');
+      this.divider = find('.bto-divider');
       this.download = find('[data-download]');
       this.share = find('[data-share]');
       this.exportNote = find('.bto-export-note');
@@ -148,8 +159,20 @@
       on(this.consent,'change',()=>this.sync());
       on(this.retry,'click',()=>this.verify());
       on(this.submit,'click',()=>this.generate());
+      on(find('[data-cancel]'),'click',()=>{
+        ++this.session;
+        this.job?.abort();
+        this.output.removeAttribute('src');
+        this.setLoading(false);
+        this.note('Preview cancelled. You can use the same photo to try again.');
+        this.verify();
+        this.heading.focus({preventScroll:true});
+        this.dialog.scrollTop = 0;
+      });
+      for (const button of this.views) on(button,'click',()=>this.setView(button.dataset.view));
+      on(this.slider,'input',()=>this.updateSplit());
       on(this.share,'click',()=>this.sharePreview());
-      on(find('.bto-another'),'click',()=>{ this.reset(); this.verify(); this.pick.focus(); });
+      on(find('.bto-another'),'click',()=>{ this.reset(); this.verify(); this.pick.focus({preventScroll:true}); this.dialog.scrollTop = 0; });
       on(this.formVariant,'change',()=>{ this.hidden = true; this.dialog.close(); });
       on(this.closest('product-info'),'change',e=>{
         if (e.target.closest('variant-selects')) this.hidden = true;
@@ -199,25 +222,61 @@
       this.submit.disabled = this.editor || !this.idle || !this.blob || !this.consent.checked || !this.token;
       this.submit.hidden = !this.result.hidden || !this.retry.hidden;
       if (!this.editor) this.submit.textContent = waiting ? 'Checking security…' : 'Preview this dress';
-      this.querySelector('.bto-inputs').setAttribute('aria-busy',String(!this.idle));
+      this.pair.setAttribute('aria-busy',String(!this.idle));
+    }
+
+    setView(view) {
+      this.result.dataset.view = view;
+      for (const button of this.views) button.setAttribute('aria-pressed',String(button.dataset.view === view));
+      this.slider.hidden = this.divider.hidden = view !== 'slider';
+      this.querySelector('[data-view-hint]').textContent = {
+        pair: 'Choose Slider to compare details or Try-on only for a closer look.',
+        slider: 'Drag the divider left or right to compare your photos.',
+        preview: 'Choose Side by side or Slider to compare with your original photo.'
+      }[view];
+      this.updateSplit();
+    }
+
+    updateSplit() {
+      this.result.style.setProperty('--split',this.slider.value+'%');
+      this.slider.setAttribute('aria-valuetext',this.slider.value+'% original, '+(100-this.slider.value)+'% try-on');
     }
 
     setLoading(active) {
       clearInterval(this.timer);
       this.idle = !active;
       this.progress.hidden = !active;
-      this.querySelector('[data-pick-label]').textContent = active ? 'Your photo' : (this.blob ? 'Change photo' : 'Choose a photo');
+      this.querySelector('.bto-spark').hidden = !active;
+      this.inputs.hidden = active || !this.result.hidden;
+      this.pair.hidden = !this.result.hidden;
+      this.actions.hidden = this.result.hidden;
+      this.heading.textContent = active ? 'Creating your look' : (this.result.hidden ? 'Virtual fitting room' : 'Your try-on is ready');
+      this.querySelector('[data-pick-label]').textContent = active ? 'Your photo' : 'Change photo';
       this.sync();
       if (!active) return;
+      this.note();
+      this.heading.focus({preventScroll:true});
+      this.dialog.scrollTop = 0;
+      let delayed = false;
+      this.setFinishing(false);
       const started = performance.now();
       const tick = () => {
         const seconds = Math.floor((performance.now() - started) / 1000);
         this.elapsed.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+        if (seconds >= 60 && !this.steps[1].hasAttribute('data-complete') && !delayed) {
+          delayed = true;
+          this.wait.textContent = 'Still waiting for your preview. Keep this window open a little longer.';
+        }
       };
       tick();
       this.timer = setInterval(tick, 1000);
-      this.note('Creating your preview…\nKeep this window open. This may take a minute.');
-      this.dialog.scrollTop = this.dialog.scrollHeight;
+    }
+
+    setFinishing(finishing) {
+      this.steps[1].toggleAttribute('data-complete',finishing);
+      this.steps[finishing ? 1 : 2].removeAttribute('aria-current');
+      this.steps[finishing ? 2 : 1].setAttribute('aria-current','step');
+      this.wait.textContent = finishing ? 'Getting your photos ready to compare…' : 'Keep this window open. This may take a minute.';
     }
 
     note(message='', error=false) {
@@ -238,12 +297,13 @@
     clearPhoto() {
       ++this.generation;
       this.blob = null;
+      this.original.removeAttribute('src');
       if (this.photo.src) URL.revokeObjectURL(this.photo.src);
       this.photo.removeAttribute('src');
       this.photo.hidden = true;
       this.file.value = '';
       this.querySelector('.bto-placeholder').hidden = false;
-      this.querySelector('[data-pick-label]').textContent = 'Choose a photo';
+      this.querySelector('[data-pick-label]').hidden = true;
     }
 
     clearExport() {
@@ -296,8 +356,8 @@
       this.clearWidget();
       this.consent.checked = false;
       this.result.hidden = true;
-      this.result.querySelector('img').removeAttribute('src');
-      this.querySelector('.bto-inputs').hidden = false;
+      this.output.removeAttribute('src');
+      this.slider.value = '50';
       this.note();
       this.setLoading(false);
     }
@@ -317,7 +377,7 @@
         this.photo.src = URL.createObjectURL(blob);
         this.photo.hidden = false;
         this.querySelector('.bto-placeholder').hidden = true;
-        this.querySelector('[data-pick-label]').textContent = 'Change photo';
+        this.querySelector('[data-pick-label]').hidden = false;
         this.note();
         this.sync();
       } catch {
@@ -349,7 +409,7 @@
         this.widget = api.render(container, {
           sitekey:this.key, action:'bridal_tryon', theme:'light',
           appearance:'interaction-only', 'refresh-expired':'auto',
-          size:container.clientWidth<300?'compact':'flexible', 'response-field':false,
+          size:this.inputs.clientWidth<300?'compact':'flexible', 'response-field':false,
           callback:token=>{
             if (!active()) return;
             this.checking = false;
@@ -386,29 +446,28 @@
         if (id !== this.session || !this.dialog.open) return;
         if (!response.ok) throw new Error(payload.error);
         if (!['image/png','image/jpeg','image/webp'].includes(payload.mimeType) || !payload.data) throw Error();
-        const output = this.result.querySelector('img');
-        output.src = 'data:'+payload.mimeType+';base64,'+payload.data;
-        await output.decode();
+        this.setFinishing(true);
+        this.output.src = 'data:'+payload.mimeType+';base64,'+payload.data;
+        await this.output.decode();
         if (id !== this.session || !this.dialog.open) return;
-        await this.prepareExport(output, id);
-        if (id !== this.session || !this.dialog.open) return;
-        this.clearPhoto();
-        this.note('Your AI preview is ready.');
-        this.querySelector('.bto-inputs').hidden = true;
+        // Reuse the local object URL until reset. Only the generated image is exported.
+        this.original.src = this.photo.src;
         this.result.hidden = false;
-        const focusTarget = this.download.hidden ? this.querySelector('[data-done]') : this.download;
-        focusTarget.focus({preventScroll:true});
+        this.setView(window.matchMedia('(max-width: 600px)').matches ? 'preview' : 'pair');
+        this.setLoading(false);
+        this.heading.focus({preventScroll:true});
         this.dialog.scrollTop = 0;
+        this.prepareExport(this.output, id);
       } catch (error) {
         if (id !== this.session || !this.dialog.open) return;
-        this.note(Object.hasOwn(errors,error.message) ? errors[error.message] : errors.provider,true);
+        this.output.removeAttribute('src');
+        this.setLoading(false);
+        this.note(job.signal.aborted ? 'Your preview took too long. Please try again.' :
+          (Object.hasOwn(errors,error.message) ? errors[error.message] : errors.provider),true);
         if (!['limit','offline','garment'].includes(error.message)) this.verify();
       } finally {
         clearTimeout(timeout);
-        if (id === this.session) {
-          this.setLoading(false);
-          if (this.status.hasAttribute('data-error')) this.dialog.scrollTop = this.dialog.scrollHeight;
-        }
+        if (id === this.session && this.status.hasAttribute('data-error')) this.dialog.scrollTop = this.dialog.scrollHeight;
       }
     }
   }
